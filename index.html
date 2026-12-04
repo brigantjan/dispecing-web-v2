@@ -442,6 +442,27 @@ body[data-role="technik"] #page5 { display:flex!important; flex-direction:column
 .adr-hist .adr-neakt{text-decoration:line-through;color:var(--muted)}
 .adr-hist .adr-btn{background:#1565c0;color:#fff;border:none;margin-left:4px}
 .adr-flash{outline:3px solid #66bb6a!important;outline-offset:1px}
+.adr-hist .adr-klik{cursor:pointer;border-radius:3px}
+.adr-hist .adr-klik:hover{background:#dbeafe}
+.adr-hist .adr-skryte{display:none}
+.adr-hist .adr-viac{color:#1565c0;cursor:pointer;font-weight:600}
+.adr-hist .adr-tip{font-size:10px;margin-top:2px}
+.adr-hist .adr-rekl{color:#b45309;font-weight:700}
+.adr-hist .adr-rekl-box{background:#fff7ed;border:1px solid #fdba74;border-radius:4px;padding:4px 6px;margin-bottom:4px;color:#9a3412;font-weight:600}
+.v2-det{position:fixed;top:0;right:0;height:100vh;width:430px;max-width:96vw;background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);z-index:9500;transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column;font-size:12px;color:var(--text)}
+.v2-det.open{transform:none}
+.v2-det-hd{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1565c0;color:#fff;font-weight:700;font-size:13px}
+.v2-det-hd span{flex:1}
+#v2-det-x{background:none;border:none;color:#fff;font-size:16px;cursor:pointer}
+#v2-det-b{overflow:auto;padding:10px 14px;flex:1}
+.v2-det-tab{width:100%;border-collapse:collapse}
+.v2-det-tab th{text-align:left;color:var(--muted);font-weight:600;padding:3px 8px 3px 0;vertical-align:top;white-space:nowrap;width:1%}
+.v2-det-tab td{padding:3px 0;border-bottom:1px solid #eef1f5}
+.v2-det-blok{border-radius:5px;padding:6px 8px;margin-bottom:8px;line-height:1.45}
+.v2-det-pozn{background:#fffbea;border:1px solid #f5d76e}
+.v2-det-lab{font-weight:700;color:#1565c0;font-size:11px;margin-bottom:2px}
+.v2-det-hist{padding:2px 0;border-bottom:1px dashed #eef1f5}
+.v2-det-err{color:#b91c1c;padding:12px}
 .v2-badge{position:fixed;bottom:8px;left:8px;z-index:99999;background:#7c3aed;color:#fff;font:700 11px/1 sans-serif;padding:5px 8px;border-radius:4px;opacity:.92;pointer-events:none}
 </style>
 </head>
@@ -8670,20 +8691,27 @@ function adrHistRender(c, d){
   const naz = { balicek: 'balíček', porucha: 'porucha', archiv: 'zriadenie (archív)' };
   const tech = arr => (arr || []).map(t => t.aktivny ? `<b>${_v2esc(t.meno)}</b>`
     : `<span class="adr-neakt" title="Nie je medzi aktívnymi technikmi">${_v2esc(t.meno)}</span>`).join(', ') || '–';
+  const det = p => p && p.rid ? ` data-v2-det="${_v2esc(p.druh)}" data-v2-rid="${_v2esc(p.rid)}" title="Zobraziť detail"` : '';
   let h = '';
+  if (d.zriadene_pred_dni != null){
+    h += `<div class="adr-rekl-box">⚠ Na adrese sa zriaďovalo pred ${d.zriadene_pred_dni} ${d.zriadene_pred_dni === 1 ? 'dňom' : 'dňami'}`
+      + (c.typ === 'porucha' ? ' – porucha môže súvisieť s inštaláciou (reklamácia).' : '.') + `</div>`;
+  }
   const z = d.zriadovatel;
   if (z){
     const t = (z.technici || []).find(x => x.aktivny);
-    h += `<div class="adr-zr">🛠️ Zriadil: ${tech(z.technici)} <span class="adr-m">(${fmtD(z.datum) || '?'}${z.typ ? ' · ' + _v2esc(z.typ) : ''})</span>`;
+    h += `<div class="adr-zr${z.rid ? ' adr-klik' : ''}"${det(z)}>🛠️ Zriadil: ${tech(z.technici)} <span class="adr-m">(${fmtD(z.datum) || '?'}${z.typ ? ' · ' + _v2esc(z.typ) : ''})</span>`;
     if (t && c.typ !== 'uprava') h += ` <button type="button" class="btn btn-xs adr-btn" data-adr-tech="${_v2esc(t.meno)}">${c.typ === 'porucha' ? 'Vybrať v priradeniach' : 'Použiť ako technika'}</button>`;
     if (!t) h += ` <span class="adr-m">– už nie je medzi aktívnymi technikmi</span>`;
     h += `<span class="adr-msg adr-m"></span></div>`;
   }
   h += `<div class="adr-hd">📍 Na tejto adrese už bolo (${pol.length}${pol.length >= 25 ? '+' : ''})</div>`;
-  h += pol.slice(0, 6).map(p => `<div class="adr-r${p.zhoda === 'cislo' ? ' adr-pod' : ''}">${ico[p.druh] || '•'} ${fmtD(p.datum) || '–'} · ${naz[p.druh] || _v2esc(p.druh)}
-    <span class="adr-m">${_v2esc(p.id)}${p.typ ? ' · ' + _v2esc(p.typ) : ''}${p.stav ? ' · ' + _v2esc(p.stav) : ''}</span> · ${tech(p.technici)}${p.zhoda === 'cislo'
+  h += pol.map((p, i) => `<div class="adr-r${p.zhoda === 'cislo' ? ' adr-pod' : ''}${p.rid ? ' adr-klik' : ''}${i >= 6 ? ' adr-skryte' : ''}"${det(p)}>${ico[p.druh] || '•'} ${fmtD(p.datum) || '–'} · ${naz[p.druh] || _v2esc(p.druh)}
+    <span class="adr-m">${_v2esc(p.id)}${p.typ ? ' · ' + _v2esc(p.typ) : ''}${p.stav ? ' · ' + _v2esc(p.stav) : ''}</span> · ${tech(p.technici)}${p.po_zriadeni_dni != null
+    ? ` <span class="adr-rekl" title="Porucha prišla krátko po zriadení na tej istej adrese">⚠ ${p.po_zriadeni_dni} d. po zriadení</span>` : ''}${p.zhoda === 'cislo'
     ? ` <span class="adr-m" title="Zhoduje sa obec, ulica a aspoň jedno číslo">(podobná adresa: ${_v2esc(p.adresa)})</span>` : ''}</div>`).join('');
-  if (pol.length > 6) h += `<div class="adr-m">… a ďalšie (${pol.length - 6})</div>`;
+  if (pol.length > 6) h += `<div class="adr-viac">▾ zobraziť všetky (${pol.length})</div>`;
+  h += `<div class="adr-m adr-tip">Klikni na riadok – detail sa otvorí vpravo.</div>`;
   if (!d.poruchy_dostupne) h += `<div class="adr-m">⚠ Poruchy a archív sa nepodarilo načítať – zobrazené sú len balíčky.</div>`;
   box.innerHTML = h; box.style.display = 'block';
 }
@@ -8710,6 +8738,98 @@ document.addEventListener('click', ev => {
   }
 });
 setInterval(adrHistTick, 1200);
+
+// ── F1.1: bočný panel s detailom položky z karty adresy ──────────
+function _v2ts(v){                      // ISO dátum/čas -> d.m.yyyy (HH:MM)
+  if (!v) return '';
+  const s = String(v);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return fmtD(s);
+  const d = new Date(s); if (isNaN(d)) return _v2esc(s);
+  const dd = `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return hm === '00:00' ? dd : `${dd} ${hm}`;
+}
+function v2DetPanel(){
+  let el = document.getElementById('v2-det');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'v2-det'; el.className = 'v2-det';
+  el.innerHTML = '<div class="v2-det-hd"><span id="v2-det-t"></span><button type="button" id="v2-det-x" title="Zavrieť (Esc)">✕</button></div><div id="v2-det-b"></div>';
+  document.body.appendChild(el);
+  el.querySelector('#v2-det-x').onclick = v2DetZavri;
+  return el;
+}
+function v2DetZavri(){ const el = document.getElementById('v2-det'); if (el) el.classList.remove('open'); }
+let _v2DetReq = 0;
+async function v2DetOtvor(druh, rid){
+  const el = v2DetPanel(), t = el.querySelector('#v2-det-t'), b = el.querySelector('#v2-det-b');
+  const naz = { balicek: '📦 Balíček', porucha: '🔧 Porucha', archiv: '🗄️ Zriadenie (archív)' };
+  t.textContent = naz[druh] || druh; b.innerHTML = '<div class="adr-m" style="padding:12px">Načítavam…</div>';
+  el.classList.add('open');
+  const req = ++_v2DetReq;
+  let d;
+  try { d = await api('GET', '/api/v2/detail?' + new URLSearchParams({ druh, id: rid }).toString()); }
+  catch (e){ if (req === _v2DetReq) b.innerHTML = `<div class="v2-det-err">Detail sa nepodarilo načítať: ${_v2esc(e && e.message || e)}</div>`; return; }
+  if (req !== _v2DetReq) return;
+  const z = d.zaznam || {};
+  t.textContent = `${naz[druh] || druh} ${z.id_obj || z.cislo || ''}`;
+  b.innerHTML = v2DetHtml(druh, z, d.historia || []);
+}
+function v2DetHtml(druh, z, hist){
+  const r = (lab, val) => (val === null || val === undefined || val === '' || val === false) ? ''
+    : `<tr><th>${lab}</th><td>${val === true ? 'áno' : val}</td></tr>`;
+  const e = _v2esc;
+  const blok = (lab, txt, cls) => txt ? `<div class="v2-det-blok ${cls || ''}"><div class="v2-det-lab">${lab}</div>${e(txt).replace(/\n/g, '<br>')}</div>` : '';
+  let h = '';
+  if (druh === 'balicek'){
+    h += blok('Poznámky', z.poznamky, 'v2-det-pozn');
+    h += '<table class="v2-det-tab">'
+      + r('Stav', e(z.stav)) + r('Zákazník', e(z.meno)) + r('Adresa', e(z.adresa))
+      + r('Telefón', z.telefon ? `<a href="tel:${e(z.telefon)}">${e(z.telefon)}</a>` : '')
+      + r('Typ / balík', e([z.typ, z.balik].filter(Boolean).join(' / '))) + r('ADD', e(z.add_txt))
+      + r('Prijatá', _v2ts(z.datum_prijatia)) + r('LT', _v2ts(z.lt))
+      + r('Plán', _v2ts(z.datum_plan) + (z.cas_od ? ` ${e(z.cas_od)}–${e(z.cas_do || '')}` : ''))
+      + r('Realizácia', _v2ts(z.datum_realizacie)) + r('Technik', e(z.zdroj))
+      + r('Kód aktivity', e(z.kod_aktivity)) + r('Okres', e(z.region))
+      + r('Fiktívna', !!z.fiktiv) + r('Uzavretá automaticky', !!z.auto_uzavrete)
+      + '</table>';
+    if (hist.length) h += '<div class="v2-det-lab" style="margin:10px 0 4px">História (posledných ' + hist.length + ')</div>'
+      + hist.map(x => `<div class="v2-det-hist"><span class="adr-m">${_v2ts(x.cas)} · ${e(x.user_meno)}</span> · <b>${e(x.akcia)}</b>${x.detail ? ' – ' + e(x.detail) : ''}</div>`).join('');
+  } else if (druh === 'porucha'){
+    h += blok('Popis', z.popis, 'v2-det-pozn') + blok('Poznámka', z.poznamka, 'v2-det-pozn');
+    const videne = new Set();
+    const prir = (z.priradenia || []).filter(p => { const k = [p.technik, p.od, p.do].join('|'); if (videne.has(k)) return false; videne.add(k); return true; })
+      .map(p => `${e(p.technik)} <span class="adr-m">${_v2ts(p.od)}${p.do && p.do !== p.od ? '–' + _v2ts(p.do) : ''}${p.poznamka ? ' · ' + e(p.poznamka) : ''}</span>`).join('<br>');
+    h += '<table class="v2-det-tab">'
+      + r('Stav', e(z.stav)) + r('Typ', e(z.typ)) + r('Dopad', e(z.dopad)) + r('Médium', e(z.medium))
+      + r('Porucha na sieti', !!z.siet) + r('Subjekt', e(z.meno)) + r('Adresa', e(z.adresa))
+      + r('Zadaná', _v2ts(z.datum_zadania)) + r('LT (vybaviť do)', _v2ts(z.lt))
+      + r('Plánovaná', _v2ts(z.planovany)) + r('Realizácia', _v2ts(z.realizacia))
+      + r('Priradení technici', prir)
+      + r('SPM číslo', e(z.spm_cislo)) + r('SPM zadaný', _v2ts(z.spm_zadany)) + r('SPM schválený', _v2ts(z.spm_schvaleny))
+      + r('Faktúra', e(z.faktura_stav))
+      + '</table>';
+  } else {
+    h += blok('Poznámka', z.poznamka, 'v2-det-pozn');
+    h += '<table class="v2-det-tab">'
+      + r('Zákazník', e(z.meno)) + r('Adresa', e(z.adresa)) + r('Médium', e(z.medium)) + r('Typ balíka', e(z.typ))
+      + r('Zadané', _v2ts(z.datum_zadania)) + r('Plánované', _v2ts(z.planovany)) + r('Realizácia', _v2ts(z.realizacia))
+      + r('Technici', e((z.technici || []).join(', '))) + r('Pôvodný zápis technika', e(z.technik_raw))
+      + '</table>';
+  }
+  return h || '<div class="adr-m" style="padding:12px">Bez údajov.</div>';
+}
+document.addEventListener('click', ev => {
+  if (ev.target.closest('button, a')) return;
+  const viac = ev.target.closest('.adr-viac');
+  if (viac){ const box = viac.closest('.adr-hist'); box.querySelectorAll('.adr-skryte').forEach(x => x.classList.remove('adr-skryte')); viac.remove(); return; }
+  const r = ev.target.closest('[data-v2-det]'); if (!r) return;
+  v2DetOtvor(r.dataset.v2Det, r.dataset.v2Rid);
+});
+document.addEventListener('keydown', ev => {
+  const el = document.getElementById('v2-det');
+  if (ev.key === 'Escape' && el && el.classList.contains('open')){ v2DetZavri(); ev.stopPropagation(); ev.preventDefault(); }
+}, true);
 </script>
 <script src="poruchy_modul_v10.js"></script>
 <div class="v2-badge">V2 TEST · Dispečing 2.0</div>
