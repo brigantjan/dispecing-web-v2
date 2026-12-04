@@ -467,6 +467,7 @@ body[data-role="technik"] #page5 { display:flex!important; flex-direction:column
 .v2-fronta-ctrl label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}
 .v2-fronta-ctrl .v2-potvrd{background:#b45309!important}
 .v2-hrom{margin:0 4px 0 0;flex:0 0 auto}
+.v2-hrom-call{accent-color:#1d4ed8;outline:1px dashed #93c5fd;outline-offset:1px}
 #mwf-list .mwf-item{flex-wrap:wrap}
 .v2-ai{order:10;flex:1 0 100%;font-size:10.5px;border-radius:3px;padding:1px 5px;margin-top:2px;white-space:normal;line-height:1.4}
 .v2-ai-ok{background:#e8f5e9;color:#1b5e20}
@@ -9012,9 +9013,12 @@ function v2FrontaDoplnRiadky(){
     if (n.stav === 'wait') s.title = 'Kontrolujem, čo sa na adrese už robilo…';
     else if (n.priznaky && n.priznaky.length) s.title = 'Skontroluj vo formulári: ' + n.priznaky.join(', ');
     btn.before(s);
-    if (n.stav === 'ok'){
+    if (n.stav === 'ok' || n.stav === 'call'){
       const cb = document.createElement('input');
-      cb.type = 'checkbox'; cb.className = 'v2-hrom'; cb.dataset.uid = it.mail_uid; cb.title = 'Vybrať na hromadné schválenie';
+      cb.type = 'checkbox'; cb.className = 'v2-hrom' + (n.stav === 'call' ? ' v2-hrom-call' : ''); cb.dataset.uid = it.mail_uid;
+      cb.title = n.stav === 'call'
+        ? 'Termín je so zákazníkom potvrdený inak (napr. zákazník volal sám) – zapíše sa ako dohodnutý bez hovoru cez ústredňu'
+        : 'Vybrať na hromadné schválenie';
       cb.checked = vybrane.has(it.mail_uid);
       cb.onchange = v2FrontaOvladanie;
       row.prepend(cb);
@@ -9028,18 +9032,21 @@ function v2FrontaOvladanie(){
   if (!el && list){ el = document.createElement('div'); el.id = 'v2-fronta-ctrl'; el.className = 'v2-fronta-ctrl'; list.before(el); }
   if (!el) return;
   if (!_mwfMaBalicky()){ el.style.display = 'none'; return; }
-  const vsetky = [...document.querySelectorAll('.v2-hrom')], vyb = vsetky.filter(x => x.checked);
+  const vsetky = [...document.querySelectorAll('.v2-hrom:not(.v2-hrom-call)')];
+  const vyb = [...document.querySelectorAll('.v2-hrom')].filter(x => x.checked);
+  const vybBez = vyb.filter(x => x.classList.contains('v2-hrom-call')).length;
   el.style.display = 'flex';
   el.innerHTML = `<label title="Po ZAPÍSAŤ sa hneď predvyplní ďalší balíček z fronty"><input type="checkbox" id="v2-postupne" ${_v2Postupne() ? 'checked' : ''}> ▶ Postupne</label>`
-    + (vsetky.length ? `<label><input type="checkbox" id="v2-hrom-all" ${vyb.length && vyb.length === vsetky.length ? 'checked' : ''}> vybrať zelené (${vsetky.length})</label>`
-      + `<button type="button" class="btn btn-green btn-xs" id="v2-hrom-btn" ${vyb.length ? '' : 'disabled'}>✓ Schváliť vybrané (${vyb.length})</button>` : '');
+    + (vsetky.length ? `<label><input type="checkbox" id="v2-hrom-all" ${vsetky.length && vsetky.every(x => x.checked) ? 'checked' : ''}> vybrať zelené (${vsetky.length})</label>` : '')
+    + (document.querySelector('.v2-hrom') ? `<button type="button" class="btn btn-green btn-xs" id="v2-hrom-btn" ${vyb.length ? '' : 'disabled'}>✓ Schváliť vybrané (${vyb.length})</button>` : '');
   el.querySelector('#v2-postupne').onchange = e => { _v2SetPostupne(e.target.checked); toast(e.target.checked ? '▶ Postupný režim zapnutý' : 'Postupný režim vypnutý'); };
   const all = el.querySelector('#v2-hrom-all');
   if (all) all.onchange = e => { vsetky.forEach(x => x.checked = e.target.checked); v2FrontaOvladanie(); };
   const b = el.querySelector('#v2-hrom-btn');
   if (b) b.onclick = () => {
     if (!b.dataset.potvrd){
-      b.dataset.potvrd = '1'; b.textContent = `Naozaj schváliť ${vyb.length}? Klikni znova`;
+      b.dataset.potvrd = '1';
+      b.textContent = vybBez ? `Schváliť ${vyb.length}? Z toho ${vybBez} bez hovoru – termín je potvrdený? Klikni znova` : `Naozaj schváliť ${vyb.length}? Klikni znova`;
       b.classList.add('v2-potvrd');
       setTimeout(() => { if (document.body.contains(b)) v2FrontaOvladanie(); }, 4000);
       return;
@@ -9061,7 +9068,18 @@ async function v2SchvalVybrane(uids){
       if (idx < 0) continue;
       const it = mwfQueue[idx], id = (it.id_objednavky || '').toUpperCase();
       setStatus(`Schvaľujem ${i + 1}/${uids.length}: ${id}`, 'info');
-      const n = _v2NahladJeden(it);     // voči skutočnému stavu po predchádzajúcich zápisoch
+      let n = _v2NahladJeden(it);     // voči skutočnému stavu po predchádzajúcich zápisoch
+      let bezHovoru = false;
+      if (n && n.stav === 'call' && n.plan){
+        // dispečérka výslovne označila: termín je potvrdený inak (zákazník volal sám…) → zapíš ako dohodnuté
+        try {
+          const row = await api('POST', '/api/v2/kontakt', { id_obj: id, vysledok: 'dohodnute', termin: n.plan,
+            cas_od: n.casOd || '', cas_do: n.casDo || '', poznamka: 'potvrdené bez hovoru cez ústredňu (hromadné schválenie)' });
+          if (row && row.id_obj) _v2Kontakt.set(row.id_obj, row);
+          bezHovoru = true; _v2Mapa = null;
+          n = _v2NahladJeden(it);
+        } catch (e){ chyby.push(`${id} – nepodarilo sa zapísať potvrdenie termínu: ${e.message}`); continue; }
+      }
       if (!n || n.stav !== 'ok'){
         chyby.push(`${id} – nezapísaná, treba skontrolovať: ${(n && (n.pricina || (n.priznaky || []).join(', '))) || 'návrh sa zmenil'}`);
         continue;
@@ -9073,7 +9091,7 @@ async function v2SchvalVybrane(uids){
       const ulozene = !mwfQueue.includes(it) && MOCK_OBJ.some(o => (o.id_obj || '').toUpperCase() === id);
       if (!ulozene){ chyby.push(`${id} – zápis sa nepodaril (pozri hlásenie), formulár je otvorený`); break; }
       const o = MOCK_OBJ.find(x => (x.id_obj || '').toUpperCase() === id) || {};
-      ok.push({ id, tech: o.zdroj || tech, plan: o.plan || plan, cas: o.cas_od ? `${o.cas_od}–${o.cas_do || ''}` : '' });
+      ok.push({ id, tech: o.zdroj || tech, plan: o.plan || plan, cas: o.cas_od ? `${o.cas_od}–${o.cas_do || ''}` : '', bezHovoru });
       await new Promise(r => setTimeout(r, 150));
     }
   } finally {
@@ -9085,7 +9103,7 @@ async function v2SchvalVybrane(uids){
   el.querySelector('#v2-det-t').textContent = `✓ Schválené: ${ok.length}`;
   el.querySelector('#v2-det-b').innerHTML =
       (chyby.length ? `<div class="v2-det-blok v2-det-chyba"><div class="v2-det-lab">Zastavené / preskočené</div>${chyby.map(_v2esc).join('<br>')}</div>` : '')
-    + (ok.length ? '<table class="v2-det-tab">' + ok.map(x => `<tr><th>${_v2esc(x.id)}</th><td>${fmtD(x.plan)} ${_v2esc(x.cas)} · <b>${_v2esc(x.tech)}</b></td></tr>`).join('') + '</table>' : '')
+    + (ok.length ? '<table class="v2-det-tab">' + ok.map(x => `<tr><th>${_v2esc(x.id)}</th><td>${fmtD(x.plan)} ${_v2esc(x.cas)} · <b>${_v2esc(x.tech)}</b>${x.bezHovoru ? ' <span class="adr-m">· bez hovoru</span>' : ''}</td></tr>`).join('') + '</table>' : '')
     + (emaily.length ? `<div class="adr-m" style="margin-top:8px">📧 Pri hromadnom schválení sa e-maily technikom (.eml) nepripravujú (${emaily.length}×).</div>` : '')
     + `<button type="button" class="btn btn-accent btn-xs" style="margin-top:10px" onclick="v2MwfOtvor()">📋 Otvoriť Prepis do MWF</button>`;
   renderMwfList();
@@ -9374,8 +9392,9 @@ mwfZapis = function(idx){
     const pl = document.getElementById('n-plan'); if (pl && pl.value !== k.termin) pl.value = k.termin;
     if (k.cas_od){ const od = document.getElementById('n-cas-od'); if (od){ od.value = k.cas_od; onCasOdChange('n'); if (k.cas_do) casDoNastav('n', k.cas_do); } }
     const pz = document.getElementById('n-pozn');
-    if (pz && !/Dohodnuté so zákazníkom/.test(pz.value)){
-      const m = `Dohodnuté so zákazníkom ${fmtD(k.termin)}${k.cas_od ? ' ' + k.cas_od : ''}`;
+    if (pz && !/Dohodnuté so zákazníkom|Termín potvrdený bez hovoru/.test(pz.value)){
+      const kedy = `${fmtD(k.termin)}${k.cas_od ? ' ' + k.cas_od : ''}`;
+      const m = /bez hovoru/.test(k.poznamka || '') ? `Termín potvrdený bez hovoru cez ústredňu ${kedy}` : `Dohodnuté so zákazníkom ${kedy}`;
       pz.value = pz.value.trim() ? pz.value.trim() + ', ' + m : m;
     }
   }
