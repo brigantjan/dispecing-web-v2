@@ -473,6 +473,7 @@ body[data-role="technik"] #page5 { display:flex!important; flex-direction:column
 .v2-ai-warn{background:#fff7ed;color:#9a3412}
 .v2-ai-manual,.v2-ai-skip{background:#f1f5f9;color:var(--muted)}
 .v2-ai-wait{background:#f1f5f9;color:#334155}
+.v2-pricina{color:#9a3412;font-weight:600}
 .v2-adr-s{color:#1e40af}
 .v2-adr-s[data-v2-adrdet]{cursor:pointer;text-decoration:underline dotted}
 .v2-adr-pozor{color:#9a3412;font-weight:600}
@@ -8871,7 +8872,6 @@ document.addEventListener('keydown', ev => {
 //    s hodnotami na kopírovanie; po zápise v MWF ho dispečérka odškrtne (ukladá sa v DB).
 // ════════════════════════════════════════════════════════════
 let _v2Batch = false;
-const _v2NahladCache = new Map();          // mail_uid -> {k, n}
 function _v2Postupne(){ try { return localStorage.getItem('v2_postupne') === '1'; } catch (_) { return false; } }
 function _v2SetPostupne(on){ try { localStorage.setItem('v2_postupne', on ? '1' : '0'); } catch (_) {} }
 function _v2Dva(n){ return String(n).padStart(2, '0'); }
@@ -8879,14 +8879,23 @@ function _v2DatumMwf(iso){ if (!iso) return ''; const [y, m, d] = String(iso).sl
 function _v2JeBalicek(it){ return it && !mwfTypMailu(it.subject); }
 
 // ── AI náhľad pre položku fronty (bez zásahu do formulára) ─────
-function v2AiNahlad(it){
+// Dôvody AI v ľudskej reči
+const V2_AI_DOVOD = {
+  'ok-overload': 'všetci vhodní technici majú v najbližších dňoch plno – navrhnutý by bol nad svojou bežnou dennou kapacitou',
+  'weiss-kvota': 'zmluvná kvóta Weiss (E + O3)',
+  'pre-rezervacia': 'do LT nie je voľný termín – bude Aktivačná po LT',
+  'no-capacity': 'žiadny vhodný technik nemá voľný termín',
+  'no-skills': 'žiadny technik nemá skills na tento typ/balík',
+  'no-region': 'žiadny technik neobsluhuje tento okres',
+};
+function v2DovodText(d){ return V2_AI_DOVOD[d] || d || ''; }
+
+// Jeden mail, voči aktuálnemu stavu (MOCK_OBJ). Bez cache.
+function _v2NahladJeden(it){
   if (!_v2JeBalicek(it)) return null;
   if (it._is_dup) return { stav: 'skip', txt: 'duplikát' };
   if (it._no_parse || !it.id_objednavky) return { stav: 'skip', txt: 'nečitateľný mail' };
   const _as = v2AdrStav(it.adresa);
-  const k = MOCK_OBJ.length + '|' + (it.typ || '') + (it.balik || '') + '|' + _as.stav;
-  const c = _v2NahladCache.get(it.mail_uid);
-  if (c && c.k === k) return c.n;
   const typ = (it.typ || '').trim(), balik = (it.balik || '').trim();
   let n;
   if (!it.datum_prijatia || !it.lt || !typ || !balik) n = { stav: 'manual', txt: 'doplniť ručne' };
@@ -8898,13 +8907,15 @@ function v2AiNahlad(it){
     try { r = aiNavrhni({ typ, balik, adresa: it.adresa || '', lt: it.lt, isAdd, okres, tzpPlan: tzp, vylucId: (it.id_objednavky || '').toUpperCase() }); }
     catch (_) { r = null; }
     const plan = tzp || (r && r.plan) || '';
-    if (!r || !r.technik || !plan) n = { stav: 'manual', txt: 'AI bez návrhu' };
+    if (!r || !r.technik || !plan) n = { stav: 'manual', txt: 'AI bez návrhu' + (r && r.dovod ? ' – ' + v2DovodText(r.dovod) : '') };
     else {
       const preRez = isAdd && it.lt && plan > it.lt && !tzp;
       let casOd = it.cas_od || '', casDo = it.cas_do || '';
       if (!casOd){ try { const tw = aiTimeWindow(r.technik, plan); casOd = tw.cas_od || ''; casDo = tw.cas_do || ''; } catch (_) {} }
-      const ok = (r.dovod === 'ok' || r.dovod === 'ok-tzp') && !preRez && !technikMaDovolenkuVDen(r.technik, plan);
-      n = { stav: ok ? 'ok' : 'warn', technik: r.technik, plan, casOd, casDo, dovod: r.dovod, preRez, zrInfo: r.zrInfo || null };
+      const dov = technikMaDovolenkuVDen(r.technik, plan);
+      const ok = (r.dovod === 'ok' || r.dovod === 'ok-tzp') && !preRez && !dov;
+      n = { stav: ok ? 'ok' : 'warn', technik: r.technik, plan, casOd, casDo, dovod: r.dovod, preRez, zrInfo: r.zrInfo || null,
+            pricina: ok ? '' : (preRez ? 'termín po LT' : dov ? 'technik má v ten deň dovolenku' : v2DovodText(r.dovod)) };
     }
   }
   // F2.1 – pamäť adresy: bez kontroly adresy nie je nič „zelené“
@@ -8915,8 +8926,39 @@ function v2AiNahlad(it){
     else if (_as.stav === 'chyba'){ n.stav = 'warn'; n.priznaky = ['adresu sa nepodarilo skontrolovať']; }
     else if (n.priznaky.length){ n.stav = 'warn'; }
   }
-  _v2NahladCache.set(it.mail_uid, { k, n });
   return n;
+}
+
+// Celá fronta naraz, v poradí fronty: každý zelený návrh sa „naoko“ započíta do kapacity
+// pre ďalšie riadky (dočasný záznam v MOCK_OBJ, hneď sa odstráni). Náhľad tak zodpovedá
+// tomu, čo sa naozaj stane pri hromadnom schválení zelených zhora nadol.
+let _v2Mapa = null, _v2MapaPodpis = '';
+function v2NahladyMapa(){
+  const fronta = mwfQueue.filter(it => _v2JeBalicek(it));
+  const podpis = MOCK_OBJ.length + '|' + fronta.map(it => it.mail_uid + ':' + (it.typ || '') + (it.balik || '') + ':' + v2AdrStav(it.adresa).stav).join(',');
+  if (_v2Mapa && podpis === _v2MapaPodpis) return _v2Mapa;
+  const mapa = new Map(), fantomy = [];
+  try {
+    fronta.forEach((it, i) => {
+      const n = _v2NahladJeden(it); if (!n) return;
+      mapa.set(it.mail_uid, n);
+      if (n.stav === 'ok' || n.stav === 'wait'){
+        const ph = { id_obj: '__v2_nahlad_' + i, meno: '', adresa: it.adresa || '', typ: it.typ || '', balik: it.balik || '',
+                     prijatia: it.datum_prijatia || T, plan: n.plan, real: '', lt: it.lt || '', zdroj: n.technik,
+                     add_txt: String(it.add || '').trim().toUpperCase(), pozn: '', farba: '', cas_od: n.casOd || '', cas_do: n.casDo || '',
+                     region: ((it.region || '').trim() || detectOkres(it.adresa || '') || '').toUpperCase(), fiktiv: false };
+        MOCK_OBJ.push(ph); fantomy.push(ph);
+      }
+    });
+  } finally {
+    for (const ph of fantomy){ const i = MOCK_OBJ.lastIndexOf(ph); if (i >= 0) MOCK_OBJ.splice(i, 1); }
+  }
+  _v2Mapa = mapa; _v2MapaPodpis = podpis;
+  return mapa;
+}
+function v2AiNahlad(it){
+  if (!_v2JeBalicek(it)) return null;
+  return v2NahladyMapa().get(it.mail_uid) || _v2NahladJeden(it);
 }
 
 // ── Úprava vykresleného zoznamu fronty (pôvodný renderMwfList sa nemení) ──
@@ -8937,7 +8979,8 @@ function v2FrontaDoplnRiadky(){
     s.className = 'v2-ai v2-ai-' + n.stav;
     if (n.technik){
       s.innerHTML = `→ <b>${_v2esc(n.technik)}</b> · ${fmtD(n.plan)}${n.casOd ? ' ' + _v2esc(n.casOd) : ''}${n.preRez ? ' · po LT' : ''}`;
-      s.title = n.stav === 'ok' ? 'AI návrh je jednoznačný – dá sa schváliť hromadne' : 'AI návrh treba skontrolovať vo formulári (dôvod: ' + (n.dovod || '') + ')';
+      s.title = n.stav === 'ok' ? 'AI návrh je jednoznačný – dá sa schváliť hromadne' : 'Skontroluj vo formulári: ' + (n.pricina || '');
+      if (n.stav === 'warn' && n.pricina) s.innerHTML += ` · <span class="v2-pricina">⚠ ${_v2esc(n.pricina)}</span>`;
     } else s.textContent = n.txt;
     const a = v2AdrSuhrnHtml(n, it);
     if (a) s.insertAdjacentHTML('beforeend', a);
@@ -8993,9 +9036,11 @@ async function v2SchvalVybrane(uids){
       if (idx < 0) continue;
       const it = mwfQueue[idx], id = (it.id_objednavky || '').toUpperCase();
       setStatus(`Schvaľujem ${i + 1}/${uids.length}: ${id}`, 'info');
-      _v2NahladCache.delete(it.mail_uid);
-      const n = v2AiNahlad(it);
-      if (!n || n.stav !== 'ok'){ chyby.push(`${id} – návrh už nie je jednoznačný, zapíš ručne`); continue; }
+      const n = _v2NahladJeden(it);     // voči skutočnému stavu po predchádzajúcich zápisoch
+      if (!n || n.stav !== 'ok'){
+        chyby.push(`${id} – nezapísaná, treba skontrolovať: ${(n && (n.pricina || (n.priznaky || []).join(', '))) || 'návrh sa zmenil'}`);
+        continue;
+      }
       mwfZapis(idx);
       const tech = document.getElementById('n-technik').value.trim(), plan = document.getElementById('n-plan').value;
       if (!tech || !plan){ chyby.push(`${id} – AI nevyplnil technika/termín, formulár je otvorený`); break; }
@@ -9167,7 +9212,7 @@ function _v2AdrPump(){
     api('GET', '/api/v2/adresa?' + new URLSearchParams({ adresa: it.adresa, vylucit: (it.id_objednavky || '').toUpperCase() }).toString())
       .then(d => v2AdrUloz(it.adresa, d, false))
       .catch(() => v2AdrUloz(it.adresa, null, true))
-      .finally(() => { _v2AdrBezi--; _v2AdrCaka.delete(_v2AdrKey(it.adresa)); _v2NahladCache.delete(it.mail_uid); _v2ReRender(); _v2AdrPump(); });
+      .finally(() => { _v2AdrBezi--; _v2AdrCaka.delete(_v2AdrKey(it.adresa)); _v2Mapa = null; _v2ReRender(); _v2AdrPump(); });
   }
 }
 function _v2ReRender(){
