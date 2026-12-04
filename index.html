@@ -474,6 +474,23 @@ body[data-role="technik"] #page5 { display:flex!important; flex-direction:column
 .v2-ai-manual,.v2-ai-skip{background:#f1f5f9;color:var(--muted)}
 .v2-ai-wait{background:#f1f5f9;color:#334155}
 .v2-pricina{color:#9a3412;font-weight:600}
+.v2-ai-call{background:#eff6ff;color:#1e3a8a}
+.v2-kont{font-weight:600}
+.v2-kont-nie{color:#1d4ed8}
+.v2-kont-ok{color:#15803d}
+.v2-kont-tzp{color:#0f766e}
+.v2-kont-ned{color:#b45309}
+.v2-kont-vela{color:#b91c1c}
+.v2-kont-ino{color:#7c3aed}
+.v2-tel{background:#e0f2fe;border:1px solid #7dd3fc;margin-right:3px;padding:1px 6px}
+.v2-vysl{border-top:1px dashed #cbd5e1;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.v2-vysl-h{font-size:12px;font-weight:700;color:#1e293b}
+.v2-vysl-b{display:flex;gap:6px;flex-wrap:wrap}
+.v2-vysl-ned{background:#fff7ed;border:1px solid #fdba74;color:#9a3412}
+.v2-vysl-ino{background:#f5f3ff;border:1px solid #c4b5fd;color:#5b21b6}
+.v2-vysl-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11px}
+.v2-bez-vysl{background:#f1f5f9!important;color:#334155!important;border:1px solid #cbd5e1!important}
+.v2-vysl-f input{font-size:12px;padding:3px 4px;border:1px solid #cbd5e1;border-radius:4px}
 .v2-adr-s{color:#1e40af}
 .v2-adr-s[data-v2-adrdet]{cursor:pointer;text-decoration:underline dotted}
 .v2-adr-pozor{color:#9a3412;font-weight:600}
@@ -8926,6 +8943,14 @@ function _v2NahladJeden(it){
     else if (_as.stav === 'chyba'){ n.stav = 'warn'; n.priznaky = ['adresu sa nepodarilo skontrolovať']; }
     else if (n.priznaky.length){ n.stav = 'warn'; }
   }
+  // F2.4 – telefonát: hromadne len dohodnuté so zákazníkom alebo Termín z predaja (bez zmeny)
+  n.tzp = !!(it.termin_z_predaja && it.termin_d);
+  n.kontakt = (typeof v2Kontakt === 'function') ? v2Kontakt(it.id_objednavky) : null;
+  if (n.kontakt && n.kontakt.stav === 'dohodnute'){
+    if (n.kontakt.cas_od){ n.casOd = n.kontakt.cas_od; n.casDo = n.kontakt.cas_do || ''; }
+  } else if (!n.tzp && (n.stav === 'ok' || n.stav === 'wait')){
+    n.stav = 'call';
+  }
   return n;
 }
 
@@ -8942,7 +8967,7 @@ function v2NahladyMapa(){
     fronta.forEach((it, i) => {
       const n = _v2NahladJeden(it); if (!n) return;
       mapa.set(it.mail_uid, n);
-      if (n.stav === 'ok' || n.stav === 'wait'){
+      if (n.stav === 'ok' || n.stav === 'wait' || n.stav === 'call'){
         const ph = { id_obj: '__v2_nahlad_' + i, meno: '', adresa: it.adresa || '', typ: it.typ || '', balik: it.balik || '',
                      prijatia: it.datum_prijatia || T, plan: n.plan, real: '', lt: it.lt || '', zdroj: n.technik,
                      add_txt: String(it.add || '').trim().toUpperCase(), pozn: '', farba: '', cas_od: n.casOd || '', cas_do: n.casDo || '',
@@ -9309,6 +9334,171 @@ function v2PreferujZriadovatela(vst, r){
   }
   return { ...r, zrInfo: { meno: Z, stav: 'nedostupny' } };
 }
+
+// ════════════════════════════════════════════════════════════
+// V2 / F2.4: TELEFONÁT ZÁKAZNÍKOVI AKO SÚČASŤ FRONTY
+// • ST očakáva telefonát ku každej objednávke – okrem Termínu z predaja, ktorý nemeníme.
+// • V riadku fronty je stav kontaktu a 📞 (volanie cez ústredňu ako doteraz).
+// • V paneli ústredne pribudol „Výsledok hovoru“: ✓ Dohodnuté (termín + čas) / ✗ Nedvíha / ↻ Inokedy.
+// • Hromadne sa dá schváliť len dohodnutá objednávka (alebo Termín z predaja); AI potom plánuje
+//   na dohodnutý termín (ako pri Termíne z predaja) a vyberie technika na ten deň.
+// ════════════════════════════════════════════════════════════
+const V2_POKUSY_UPOZORNI = 3;               // od koľkého neúspešného pokusu riadok upozorní
+const _v2Kontakt = new Map();               // ID objednávky -> riadok v2_kontakt
+let _v2KontaktT = 0, _v2HovorKontext = null;
+function _v2MaFrontu(){ return !!(currentUser && ['admin', 'dispecer', 'dispečér'].includes(currentUser.rola)); }
+function v2Kontakt(id){ return _v2Kontakt.get(String(id || '').trim().toUpperCase()) || null; }
+async function v2KontaktNacitaj(force){
+  if (!API_TOKEN || !_v2MaFrontu()) return;
+  if (!force && Date.now() - _v2KontaktT < 30000) return;
+  _v2KontaktT = Date.now();
+  try {
+    const rows = await api('GET', '/api/v2/kontakt');
+    _v2Kontakt.clear(); (rows || []).forEach(r => _v2Kontakt.set(r.id_obj, r));
+    _v2Mapa = null; _v2ReRender();
+  } catch (_) {}
+}
+// AI: dohodnutý termín sa správa ako Termín z predaja – plán je pevný, AI vyberie technika na ten deň
+const _v2AiNavrhni2 = aiNavrhni;
+aiNavrhni = function(vst){
+  const k = vst ? v2Kontakt(vst.vylucId) : null;
+  if (k && k.stav === 'dohodnute' && k.termin && !vst.tzpPlan) vst = { ...vst, tzpPlan: k.termin };
+  return _v2AiNavrhni2.call(this, vst);
+};
+// Predvyplnenie z fronty: dohodnutý termín + čas + poznámka
+const _v2MwfZapisOrig = mwfZapis;
+mwfZapis = function(idx){
+  const it = mwfQueue[idx], k = it ? v2Kontakt(it.id_objednavky) : null;
+  const r = _v2MwfZapisOrig.apply(this, arguments);
+  if (k && k.stav === 'dohodnute' && k.termin){
+    const pl = document.getElementById('n-plan'); if (pl && pl.value !== k.termin) pl.value = k.termin;
+    if (k.cas_od){ const od = document.getElementById('n-cas-od'); if (od){ od.value = k.cas_od; onCasOdChange('n'); if (k.cas_do) casDoNastav('n', k.cas_do); } }
+    const pz = document.getElementById('n-pozn');
+    if (pz && !/Dohodnuté so zákazníkom/.test(pz.value)){
+      const m = `Dohodnuté so zákazníkom ${fmtD(k.termin)}${k.cas_od ? ' ' + k.cas_od : ''}`;
+      pz.value = pz.value.trim() ? pz.value.trim() + ', ' + m : m;
+    }
+  }
+  return r;
+};
+// Fronta: načítanie kontaktov + stav kontaktu a 📞 v riadku
+const _v2RenderMwf2 = renderMwfList;
+renderMwfList = function(){ v2KontaktNacitaj(); return _v2RenderMwf2.apply(this, arguments); };
+const _v2DoplnOrig = v2FrontaDoplnRiadky;
+v2FrontaDoplnRiadky = function(){
+  _v2DoplnOrig.apply(this, arguments);
+  const list = document.getElementById('mwf-list'); if (!list) return;
+  list.querySelectorAll('.mwf-item').forEach(row => {
+    const btn = row.querySelector('button[onclick^="mwfZapis("]'), s = row.querySelector('.v2-ai'); if (!btn || !s) return;
+    const it = mwfQueue[parseInt(btn.getAttribute('onclick').replace(/\D+/g, ''), 10)]; if (!it) return;
+    const n = v2AiNahlad(it); if (!n || n.stav === 'skip') return;
+    s.insertAdjacentHTML('beforeend', ' ' + v2KontaktBadge(n));
+    if (n.stav === 'call') s.title = 'Najprv zavolaj zákazníkovi (📞) a zapíš výsledok – AI termín je návrh na ponuku.';
+    if (!n.tzp && it.telefon){
+      const t = document.createElement('button');
+      t.type = 'button'; t.className = 'btn btn-xs v2-tel'; t.textContent = '📞'; t.title = 'Zavolať zákazníkovi cez ústredňu';
+      t.onclick = () => v2Zavolaj(it.mail_uid);
+      btn.before(t);
+    }
+  });
+};
+function v2KontaktBadge(n){
+  if (n.tzp) return '<span class="v2-kont v2-kont-tzp" title="Termín dohodol ST pri predaji – nevolá sa, ak ho nemeníme">· 📅 termín z predaja</span>';
+  const k = n.kontakt;
+  if (!k) return '<span class="v2-kont v2-kont-nie">· 📞 nevolané</span>';
+  const kedy = k.posledny_pokus ? _v2ts(k.posledny_pokus) : '';
+  if (k.stav === 'dohodnute') return `<span class="v2-kont v2-kont-ok">· ✓ dohodnuté ${fmtD(k.termin)}${k.cas_od ? ' ' + _v2esc(k.cas_od) : ''}</span>`;
+  if (k.stav === 'nedviha') return `<span class="v2-kont v2-kont-ned${k.pokusy >= V2_POKUSY_UPOZORNI ? ' v2-kont-vela' : ''}" title="Posledný pokus ${_v2esc(kedy)}">· ✗ ${k.pokusy}× nedvíha${k.pokusy >= V2_POKUSY_UPOZORNI ? ' ⚠' : ''} (${_v2esc(kedy)})</span>`;
+  return `<span class="v2-kont v2-kont-ino" title="${_v2esc(k.poznamka || '')}">· ↻ zavolať inokedy${k.poznamka ? ': ' + _v2esc(k.poznamka) : ''}</span>`;
+}
+function v2Zavolaj(uid){
+  const it = mwfQueue.find(x => x.mail_uid === uid); if (!it) return;
+  const n = v2AiNahlad(it) || {};
+  _v2HovorKontext = { zdroj: 'fronta', z_fronty: true, id: String(it.id_objednavky || '').toUpperCase(),
+                      navrh: { plan: n.plan || '', casOd: n.casOd || '', casDo: n.casDo || '' } };
+  zacniHovor(it.telefon, it.id_objednavky, it.kod_aktivity);
+}
+// Kontext hovoru z formulára (nová objednávka / úprava) – návrh termínu = to, čo je vo formulári
+const _v2ZacniOrig = zacniHovor;
+zacniHovor = function(raw, idObj, kod){
+  if (!(_v2HovorKontext && _v2HovorKontext.z_fronty)){
+    const eId = document.getElementById('e-id');
+    const p = (eId && eId.offsetParent !== null && eId.value && eId.value === idObj) ? 'e' : 'n';
+    const g = id => (document.getElementById(id) || {}).value || '';
+    _v2HovorKontext = { zdroj: p === 'e' ? 'uprava' : 'nova', id: String(idObj || '').trim().toUpperCase(),
+                        navrh: { plan: g(p + '-plan'), casOd: g(p + '-cas-od'), casDo: g(p + '-cas-do') } };
+  }
+  _v2HovorKontext.z_fronty = false;
+  return _v2ZacniOrig.apply(this, arguments);
+};
+// Panel ústredne: výsledok hovoru
+const _v2ZobrazUstOrig = zobrazUstrednaPanel;
+zobrazUstrednaPanel = function(){ const r = _v2ZobrazUstOrig.apply(this, arguments); v2VysledokUI(); return r; };
+function v2VysledokUI(){
+  const box = document.getElementById('ustredna-box'); if (!box) return;
+  const telo = box.children[1]; if (!telo) return;
+  let el = document.getElementById('v2-vysl');
+  const hotovo = [...telo.querySelectorAll('button')].find(b => /zatvorUstredna/.test(b.getAttribute('onclick') || ''));
+  if (!el){
+    el = document.createElement('div'); el.id = 'v2-vysl'; el.className = 'v2-vysl';
+    if (hotovo) hotovo.before(el); else telo.appendChild(el);
+  }
+  const k = _v2HovorKontext;
+  if (!k || !k.id || !_v2MaFrontu()){ el.style.display = 'none'; if (hotovo){ hotovo.textContent = 'Hotovo'; hotovo.classList.add('btn-green'); hotovo.classList.remove('v2-bez-vysl'); } return; }
+  if (hotovo){ hotovo.textContent = 'Zavrieť bez výsledku'; hotovo.classList.remove('btn-green'); hotovo.classList.add('v2-bez-vysl'); }
+  const nv = k.navrh || {};
+  el.style.display = 'block';
+  el.innerHTML = `<div class="v2-vysl-h">Výsledok hovoru · <span class="adr-m">${_v2esc(k.id)}</span>
+      ${nv.plan ? `<div class="adr-m">AI návrh na ponuku: <b>${fmtD(nv.plan)}${nv.casOd ? ' ' + _v2esc(nv.casOd) + (nv.casDo ? '–' + _v2esc(nv.casDo) : '') : ''}</b></div>` : ''}</div>
+    <div class="v2-vysl-b">
+      <button type="button" class="btn btn-green btn-xs" data-v2v="dohodnute">✓ Dohodnuté</button>
+      <button type="button" class="btn btn-xs v2-vysl-ned" data-v2v="nedviha">✗ Nedvíha</button>
+      <button type="button" class="btn btn-xs v2-vysl-ino" data-v2v="inokedy">↻ Inokedy</button>
+    </div>
+    <div class="v2-vysl-f" id="v2v-dohod" style="display:none">
+      <label>Termín <input type="date" id="v2v-d" value="${_v2esc(nv.plan || '')}"></label>
+      <label>od <input type="time" id="v2v-od" value="${_v2esc(nv.casOd || '')}" step="1800"></label>
+      <label>do <input type="time" id="v2v-do" value="${_v2esc(nv.casDo || '')}" step="1800"></label>
+      <button type="button" class="btn btn-green btn-xs" id="v2v-dohod-ok">Uložiť dohodnuté</button>
+    </div>
+    <div class="v2-vysl-f" id="v2v-ino" style="display:none">
+      <input type="text" id="v2v-pozn" placeholder="kedy zavolať / poznámka (nepovinné)" maxlength="200" style="flex:1">
+      <button type="button" class="btn btn-xs" id="v2v-ino-ok">Uložiť</button>
+    </div>`;
+  el.querySelectorAll('[data-v2v]').forEach(b => b.onclick = () => {
+    const v = b.dataset.v2v;
+    if (v === 'nedviha') return v2UlozVysledok('nedviha', {});
+    el.querySelector('#v2v-dohod').style.display = v === 'dohodnute' ? 'flex' : 'none';
+    el.querySelector('#v2v-ino').style.display = v === 'inokedy' ? 'flex' : 'none';
+  });
+  el.querySelector('#v2v-dohod-ok').onclick = () => {
+    const d = el.querySelector('#v2v-d').value;
+    if (!d){ toast('⚠ Zadaj dohodnutý termín'); return; }
+    v2UlozVysledok('dohodnute', { termin: d, cas_od: el.querySelector('#v2v-od').value, cas_do: el.querySelector('#v2v-do').value });
+  };
+  el.querySelector('#v2v-ino-ok').onclick = () => v2UlozVysledok('inokedy', { poznamka: el.querySelector('#v2v-pozn').value.trim() });
+}
+async function v2UlozVysledok(vysledok, x){
+  const k = _v2HovorKontext; if (!k || !k.id) return;
+  let row;
+  try {
+    row = await api('POST', '/api/v2/kontakt', { id_obj: k.id, vysledok, termin: x.termin || null,
+      cas_od: x.cas_od || '', cas_do: x.cas_do || '', poznamka: x.poznamka || '', hovor_id: aktivnyHovorId || null });
+  } catch (e){ toast('⚠ Výsledok hovoru sa nepodarilo uložiť: ' + e.message); return; }
+  if (row && row.id_obj) _v2Kontakt.set(row.id_obj, row);
+  // dohodnuté z formulára → prenes termín a čas do formulára
+  if (vysledok === 'dohodnute' && (k.zdroj === 'nova' || k.zdroj === 'uprava')){
+    const p = k.zdroj === 'uprava' ? 'e' : 'n';
+    const pl = document.getElementById(p + '-plan'); if (pl) pl.value = x.termin;
+    if (x.cas_od){ const od = document.getElementById(p + '-cas-od'); if (od){ od.value = x.cas_od; onCasOdChange(p); if (x.cas_do) casDoNastav(p, x.cas_do); } }
+    toast('✓ Dohodnutý termín je vo formulári – skontroluj technika');
+  } else toast({ dohodnute: '✓ Dohodnuté', nedviha: '✗ Nedvíha – pokus zapísaný', inokedy: '↻ Zavolať inokedy – zapísané' }[vysledok]);
+  _v2HovorKontext = null;
+  zatvorUstredna();
+  _v2Mapa = null; renderMwfList();
+}
+setInterval(() => v2KontaktNacitaj(), 60000);
+setTimeout(() => v2KontaktNacitaj(true), 2500);
 </script>
 <script src="poruchy_modul_v10.js"></script>
 <div class="v2-badge">V2 TEST · Dispečing 2.0</div>
