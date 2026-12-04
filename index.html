@@ -9103,6 +9103,7 @@ function v2MwfZaznam(id_obj, dovod){
     api('POST', '/api/v2/mwf-prepis', {
       id_obj, dovod, plan: o.plan || null, cas_od: o.cas_od || '', cas_do: o.cas_do || '',
       technik: o.zdroj || '', meno: o.meno || '', adresa: o.adresa || '', fiktiv: !!o.fiktiv,
+      poznamka: dovod === 'storno' ? (o.pozn || '') : '',
     }).then(() => v2MwfPocet()).catch(e => toast('⚠ Prepis do MWF: ' + e.message));
   }, 400);
   _v2MwfCakajuce.set(id_obj, { t, dovod });
@@ -9146,7 +9147,7 @@ function v2MwfRender(){
     + _v2MwfData.map(r => `<div class="v2-mwf-r v2-mwf-${r.dovod}" data-id="${_v2esc(r.id_obj)}">
         <div class="v2-mwf-h"><span class="v2-mwf-dov">${naz[r.dovod] || r.dovod}</span>${kop(r.id_obj)}${r.fiktiv ? ' <span class="adr-m">· fiktív</span>' : ''}
           <button type="button" class="btn btn-green btn-xs v2-mwf-ok">✓ v MWF</button></div>
-        ${r.dovod === 'storno' ? '<div class="v2-mwf-v">Stornovať objednávku v MWF</div>' : `<div class="v2-mwf-v">${kop(_v2DatumMwf(r.plan), 'termín')} ${kop(r.cas_od && (r.cas_od + (r.cas_do ? '–' + r.cas_do : '')), 'čas')} ${kop(r.technik, 'technik')}</div>`}
+        ${r.dovod === 'storno' ? `<div class="v2-mwf-v">Stornovať objednávku v MWF ${kop(r.poznamka, 'dôvod')}</div>` : `<div class="v2-mwf-v">${kop(_v2DatumMwf(r.plan), 'termín')} ${kop(r.cas_od && (r.cas_od + (r.cas_do ? '–' + r.cas_do : '')), 'čas')} ${kop(r.technik, 'technik')}</div>`}
         <div class="adr-m">${_v2esc(r.meno || '')}${r.adresa ? ' · ' + _v2esc(r.adresa) : ''} · ${_v2ts(r.zmenene)}</div>
       </div>`).join('');
 }
