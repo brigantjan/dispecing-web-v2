@@ -463,6 +463,31 @@ body[data-role="technik"] #page5 { display:flex!important; flex-direction:column
 .v2-det-lab{font-weight:700;color:#1565c0;font-size:11px;margin-bottom:2px}
 .v2-det-hist{padding:2px 0;border-bottom:1px dashed #eef1f5}
 .v2-det-err{color:#b91c1c;padding:12px}
+.v2-fronta-ctrl{display:none;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;padding:3px 2px 5px}
+.v2-fronta-ctrl label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}
+.v2-fronta-ctrl .v2-potvrd{background:#b45309!important}
+.v2-hrom{margin:0 4px 0 0;flex:0 0 auto}
+#mwf-list .mwf-item{flex-wrap:wrap}
+.v2-ai{order:10;flex:1 0 100%;font-size:10.5px;border-radius:3px;padding:1px 5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-ai-ok{background:#e8f5e9;color:#1b5e20}
+.v2-ai-warn{background:#fff7ed;color:#9a3412}
+.v2-ai-manual,.v2-ai-skip{background:#f1f5f9;color:var(--muted)}
+.v2-mwf-btn{background:#f3f4f6;border:1px solid var(--border2);color:var(--text);margin-left:4px}
+.v2-mwf-btn.v2-mwf-ma{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+.v2-mwf-r{border:1px solid #e2e8f0;border-left:4px solid #1565c0;border-radius:5px;padding:6px 8px;margin-bottom:6px;transition:opacity .3s}
+.v2-mwf-r.v2-mwf-zmena{border-left-color:#b45309}
+.v2-mwf-r.v2-mwf-storno{border-left-color:#b91c1c}
+.v2-mwf-r.v2-mwf-hotovo{opacity:.3}
+.v2-mwf-h{display:flex;align-items:center;gap:6px}
+.v2-mwf-h .v2-mwf-ok{margin-left:auto}
+.v2-mwf-dov{font-size:10px;font-weight:700;color:#fff;background:#1565c0;border-radius:3px;padding:1px 5px}
+.v2-mwf-zmena .v2-mwf-dov{background:#b45309}
+.v2-mwf-storno .v2-mwf-dov{background:#b91c1c}
+.v2-mwf-v{margin:4px 0 2px;display:flex;gap:10px;flex-wrap:wrap}
+.v2-kop{cursor:pointer;border-radius:3px;padding:0 3px}
+.v2-kop:hover{background:#dbeafe}
+.v2-kop-ok{background:#c8e6c9!important}
+.v2-det-chyba{background:#fef2f2;border:1px solid #fecaca}
 .v2-badge{position:fixed;bottom:8px;left:8px;z-index:99999;background:#7c3aed;color:#fff;font:700 11px/1 sans-serif;padding:5px 8px;border-radius:4px;opacity:.92;pointer-events:none}
 </style>
 </head>
@@ -8830,6 +8855,263 @@ document.addEventListener('keydown', ev => {
   const el = document.getElementById('v2-det');
   if (ev.key === 'Escape' && el && el.classList.contains('open')){ v2DetZavri(); ev.stopPropagation(); ev.preventDefault(); }
 }, true);
+
+// ════════════════════════════════════════════════════════════
+// V2 / F2: FRONTA MAILOV + PREPIS DO MWF
+// 1) V každom riadku fronty AI návrh (technik · termín · čas). Zelený = jednoznačný.
+// 2) Hromadné schválenie zelených – každý ide tou istou cestou ako ručný zápis
+//    (mwfZapis → AI → zapisObjednavku), takže platia všetky kontroly (dovolenka, okno, duplicita…).
+//    Pri prvej chybe sa zastaví a formulár nechá otvorený.
+// 3) Postupný režim – po ZAPÍSAŤ sa hneď predvyplní ďalší balíček z fronty.
+// 4) Prepis do MWF – po zápise / preplánovaní / zmene technika / storne pribudne riadok
+//    s hodnotami na kopírovanie; po zápise v MWF ho dispečérka odškrtne (ukladá sa v DB).
+// ════════════════════════════════════════════════════════════
+let _v2Batch = false;
+const _v2NahladCache = new Map();          // mail_uid -> {k, n}
+function _v2Postupne(){ try { return localStorage.getItem('v2_postupne') === '1'; } catch (_) { return false; } }
+function _v2SetPostupne(on){ try { localStorage.setItem('v2_postupne', on ? '1' : '0'); } catch (_) {} }
+function _v2Dva(n){ return String(n).padStart(2, '0'); }
+function _v2DatumMwf(iso){ if (!iso) return ''; const [y, m, d] = String(iso).slice(0, 10).split('-'); return `${d}.${m}.${y}`; }
+function _v2JeBalicek(it){ return it && !mwfTypMailu(it.subject); }
+
+// ── AI náhľad pre položku fronty (bez zásahu do formulára) ─────
+function v2AiNahlad(it){
+  if (!_v2JeBalicek(it)) return null;
+  if (it._is_dup) return { stav: 'skip', txt: 'duplikát' };
+  if (it._no_parse || !it.id_objednavky) return { stav: 'skip', txt: 'nečitateľný mail' };
+  const k = MOCK_OBJ.length + '|' + (it.typ || '') + (it.balik || '');
+  const c = _v2NahladCache.get(it.mail_uid);
+  if (c && c.k === k) return c.n;
+  const typ = (it.typ || '').trim(), balik = (it.balik || '').trim();
+  let n;
+  if (!it.datum_prijatia || !it.lt || !typ || !balik) n = { stav: 'manual', txt: 'doplniť ručne' };
+  else {
+    const isAdd = String(it.add || '').trim().toUpperCase() === 'A';
+    const okres = ((it.region || '').trim() || detectOkres(it.adresa || '') || '').toUpperCase();
+    const tzp = it.termin_z_predaja && it.termin_d ? it.termin_d : '';
+    let r = null;
+    try { r = aiNavrhni({ typ, balik, adresa: it.adresa || '', lt: it.lt, isAdd, okres, tzpPlan: tzp, vylucId: (it.id_objednavky || '').toUpperCase() }); }
+    catch (_) { r = null; }
+    const plan = tzp || (r && r.plan) || '';
+    if (!r || !r.technik || !plan) n = { stav: 'manual', txt: 'AI bez návrhu' };
+    else {
+      const preRez = isAdd && it.lt && plan > it.lt && !tzp;
+      let casOd = it.cas_od || '', casDo = it.cas_do || '';
+      if (!casOd){ try { const tw = aiTimeWindow(r.technik, plan); casOd = tw.cas_od || ''; casDo = tw.cas_do || ''; } catch (_) {} }
+      const ok = (r.dovod === 'ok' || r.dovod === 'ok-tzp') && !preRez && !technikMaDovolenkuVDen(r.technik, plan);
+      n = { stav: ok ? 'ok' : 'warn', technik: r.technik, plan, casOd, casDo, dovod: r.dovod, preRez };
+    }
+  }
+  _v2NahladCache.set(it.mail_uid, { k, n });
+  return n;
+}
+
+// ── Úprava vykresleného zoznamu fronty (pôvodný renderMwfList sa nemení) ──
+const _v2RenderMwfOrig = renderMwfList;
+renderMwfList = function(){
+  _v2RenderMwfOrig.apply(this, arguments);
+  try { v2FrontaDoplnRiadky(); } catch (e) { console.warn('[V2] fronta:', e); }
+};
+function v2FrontaDoplnRiadky(){
+  const list = document.getElementById('mwf-list'); if (!list) return;
+  const vybrane = new Set([...document.querySelectorAll('.v2-hrom:checked')].map(x => x.dataset.uid));
+  list.querySelectorAll('.mwf-item').forEach(row => {
+    const btn = row.querySelector('button[onclick^="mwfZapis("]'); if (!btn) return;
+    const idx = parseInt(btn.getAttribute('onclick').replace(/\D+/g, ''), 10);
+    const it = mwfQueue[idx]; const n = v2AiNahlad(it); if (!n) return;
+    const s = document.createElement('span');
+    s.className = 'v2-ai v2-ai-' + n.stav;
+    if (n.technik){
+      s.innerHTML = `→ <b>${_v2esc(n.technik)}</b> · ${fmtD(n.plan)}${n.casOd ? ' ' + _v2esc(n.casOd) : ''}${n.preRez ? ' · po LT' : ''}`;
+      s.title = n.stav === 'ok' ? 'AI návrh je jednoznačný – dá sa schváliť hromadne' : 'AI návrh treba skontrolovať vo formulári (dôvod: ' + (n.dovod || '') + ')';
+    } else s.textContent = n.txt;
+    btn.before(s);
+    if (n.stav === 'ok'){
+      const cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.className = 'v2-hrom'; cb.dataset.uid = it.mail_uid; cb.title = 'Vybrať na hromadné schválenie';
+      cb.checked = vybrane.has(it.mail_uid);
+      cb.onchange = v2FrontaOvladanie;
+      row.prepend(cb);
+    }
+  });
+  v2FrontaOvladanie();
+}
+function v2FrontaOvladanie(){
+  let el = document.getElementById('v2-fronta-ctrl');
+  const list = document.getElementById('mwf-list');
+  if (!el && list){ el = document.createElement('div'); el.id = 'v2-fronta-ctrl'; el.className = 'v2-fronta-ctrl'; list.before(el); }
+  if (!el) return;
+  if (!_mwfMaBalicky()){ el.style.display = 'none'; return; }
+  const vsetky = [...document.querySelectorAll('.v2-hrom')], vyb = vsetky.filter(x => x.checked);
+  el.style.display = 'flex';
+  el.innerHTML = `<label title="Po ZAPÍSAŤ sa hneď predvyplní ďalší balíček z fronty"><input type="checkbox" id="v2-postupne" ${_v2Postupne() ? 'checked' : ''}> ▶ Postupne</label>`
+    + (vsetky.length ? `<label><input type="checkbox" id="v2-hrom-all" ${vyb.length && vyb.length === vsetky.length ? 'checked' : ''}> vybrať zelené (${vsetky.length})</label>`
+      + `<button type="button" class="btn btn-green btn-xs" id="v2-hrom-btn" ${vyb.length ? '' : 'disabled'}>✓ Schváliť vybrané (${vyb.length})</button>` : '');
+  el.querySelector('#v2-postupne').onchange = e => { _v2SetPostupne(e.target.checked); toast(e.target.checked ? '▶ Postupný režim zapnutý' : 'Postupný režim vypnutý'); };
+  const all = el.querySelector('#v2-hrom-all');
+  if (all) all.onchange = e => { vsetky.forEach(x => x.checked = e.target.checked); v2FrontaOvladanie(); };
+  const b = el.querySelector('#v2-hrom-btn');
+  if (b) b.onclick = () => {
+    if (!b.dataset.potvrd){
+      b.dataset.potvrd = '1'; b.textContent = `Naozaj schváliť ${vyb.length}? Klikni znova`;
+      b.classList.add('v2-potvrd');
+      setTimeout(() => { if (document.body.contains(b)) v2FrontaOvladanie(); }, 4000);
+      return;
+    }
+    v2SchvalVybrane(vyb.map(x => x.dataset.uid));
+  };
+}
+
+// ── Hromadné schválenie ──────────────────────────────────────
+async function v2SchvalVybrane(uids){
+  if (_v2Batch || !uids.length) return;
+  _v2Batch = true;
+  const ok = [], chyby = [], emaily = [];
+  const emlOrig = window.otvorEmailVOutlooku;
+  window.otvorEmailVOutlooku = (to) => { emaily.push(to); };
+  try {
+    for (let i = 0; i < uids.length; i++){
+      const idx = mwfQueue.findIndex(x => x.mail_uid === uids[i]);
+      if (idx < 0) continue;
+      const it = mwfQueue[idx], id = (it.id_objednavky || '').toUpperCase();
+      setStatus(`Schvaľujem ${i + 1}/${uids.length}: ${id}`, 'info');
+      _v2NahladCache.delete(it.mail_uid);
+      const n = v2AiNahlad(it);
+      if (!n || n.stav !== 'ok'){ chyby.push(`${id} – návrh už nie je jednoznačný, zapíš ručne`); continue; }
+      mwfZapis(idx);
+      const tech = document.getElementById('n-technik').value.trim(), plan = document.getElementById('n-plan').value;
+      if (!tech || !plan){ chyby.push(`${id} – AI nevyplnil technika/termín, formulár je otvorený`); break; }
+      zapisObjednavku();
+      const ulozene = !mwfQueue.includes(it) && MOCK_OBJ.some(o => (o.id_obj || '').toUpperCase() === id);
+      if (!ulozene){ chyby.push(`${id} – zápis sa nepodaril (pozri hlásenie), formulár je otvorený`); break; }
+      const o = MOCK_OBJ.find(x => (x.id_obj || '').toUpperCase() === id) || {};
+      ok.push({ id, tech: o.zdroj || tech, plan: o.plan || plan, cas: o.cas_od ? `${o.cas_od}–${o.cas_do || ''}` : '' });
+      await new Promise(r => setTimeout(r, 150));
+    }
+  } finally {
+    window.otvorEmailVOutlooku = emlOrig;
+    _v2Batch = false;
+  }
+  setStatus(`Hromadne schválené: ${ok.length}${chyby.length ? ' · problémy: ' + chyby.length : ''}`, chyby.length ? 'warn' : 'ok');
+  const el = v2DetPanel(); el.dataset.rezim = 'suhrn'; el.classList.add('open');
+  el.querySelector('#v2-det-t').textContent = `✓ Schválené: ${ok.length}`;
+  el.querySelector('#v2-det-b').innerHTML =
+      (chyby.length ? `<div class="v2-det-blok v2-det-chyba"><div class="v2-det-lab">Zastavené / preskočené</div>${chyby.map(_v2esc).join('<br>')}</div>` : '')
+    + (ok.length ? '<table class="v2-det-tab">' + ok.map(x => `<tr><th>${_v2esc(x.id)}</th><td>${fmtD(x.plan)} ${_v2esc(x.cas)} · <b>${_v2esc(x.tech)}</b></td></tr>`).join('') + '</table>' : '')
+    + (emaily.length ? `<div class="adr-m" style="margin-top:8px">📧 Pri hromadnom schválení sa e-maily technikom (.eml) nepripravujú (${emaily.length}×).</div>` : '')
+    + `<button type="button" class="btn btn-accent btn-xs" style="margin-top:10px" onclick="v2MwfOtvor()">📋 Otvoriť Prepis do MWF</button>`;
+  renderMwfList();
+}
+
+// ── Postupný režim ───────────────────────────────────────────
+const _v2AfterZapisOrig = mwfAfterZapisOk;
+mwfAfterZapisOk = function(){
+  const malAktivny = !!mwfActiveItem;
+  _v2AfterZapisOrig.apply(this, arguments);
+  if (!malAktivny || _v2Batch || !_v2Postupne()) return;
+  setTimeout(() => {
+    const idx = mwfQueue.findIndex(it => mwfJeViditelny(it) && _v2JeBalicek(it) && !it._is_dup && !it._no_parse && it.id_objednavky);
+    if (idx >= 0){ mwfZapis(idx); toast('▶ Ďalší z fronty: ' + mwfQueue[idx].id_objednavky); }
+    else toast('▶ Fronta balíčkov je prázdna');
+  }, 60);
+};
+
+// ── Prepis do MWF: záznam po zápise / zmene / storne ─────────
+const _v2MwfCakajuce = new Map();
+const _v2LogHistOrig = logHistoria;
+logHistoria = function(id_obj, akcia, detail){
+  const r = _v2LogHistOrig.apply(this, arguments);
+  try {
+    let dovod = null;
+    if (akcia === 'zapis') dovod = 'zapis';
+    else if (akcia === 'storno') dovod = 'storno';
+    else if (akcia === 'zmena' && /^(Preplánovanie|Technik:)/.test(detail || '')) dovod = 'zmena';
+    if (dovod) v2MwfZaznam(id_obj, dovod);
+  } catch (e) { console.warn('[V2] MWF prepis:', e); }
+  return r;
+};
+function v2MwfZaznam(id_obj, dovod){
+  if (!currentUser || !['admin', 'dispecer', 'dispečér'].includes(currentUser.rola)) return;
+  const pred = _v2MwfCakajuce.get(id_obj);
+  if (pred){ clearTimeout(pred.t); if (pred.dovod === 'zapis' || pred.dovod === 'storno') dovod = dovod === 'storno' ? 'storno' : pred.dovod; }
+  const t = setTimeout(() => {
+    _v2MwfCakajuce.delete(id_obj);
+    const o = MOCK_OBJ.find(x => (x.id_obj || '').toUpperCase() === String(id_obj).toUpperCase()) || {};
+    api('POST', '/api/v2/mwf-prepis', {
+      id_obj, dovod, plan: o.plan || null, cas_od: o.cas_od || '', cas_do: o.cas_do || '',
+      technik: o.zdroj || '', meno: o.meno || '', adresa: o.adresa || '', fiktiv: !!o.fiktiv,
+    }).then(() => v2MwfPocet()).catch(e => toast('⚠ Prepis do MWF: ' + e.message));
+  }, 400);
+  _v2MwfCakajuce.set(id_obj, { t, dovod });
+}
+
+// ── Prepis do MWF: panel ─────────────────────────────────────
+let _v2MwfData = [];
+function v2MwfTlacidlo(){
+  if (document.getElementById('v2-mwf-btn')) return;
+  const load = document.getElementById('btn-mwf-load'); if (!load) return;
+  const b = document.createElement('button');
+  b.id = 'v2-mwf-btn'; b.type = 'button'; b.className = 'btn btn-xs v2-mwf-btn';
+  b.title = 'Čo treba ešte zapísať / zmeniť / stornovať v MWF';
+  b.innerHTML = '📋 Prepis do MWF <b id="v2-mwf-n"></b>';
+  b.onclick = v2MwfOtvor;
+  load.after(b);
+}
+async function v2MwfPocet(){
+  if (!API_TOKEN || !currentUser || !['admin', 'dispecer', 'dispečér'].includes(currentUser.rola) || !_mwfMaBalicky()) return;
+  v2MwfTlacidlo();
+  try {
+    _v2MwfData = await api('GET', '/api/v2/mwf-prepis');
+    const n = document.getElementById('v2-mwf-n');
+    if (n){ n.textContent = _v2MwfData.length ? `(${_v2MwfData.length})` : ''; n.parentElement.classList.toggle('v2-mwf-ma', _v2MwfData.length > 0); }
+    const el = document.getElementById('v2-det');
+    if (el && el.classList.contains('open') && el.dataset.rezim === 'mwf') v2MwfRender();
+  } catch (_) {}
+}
+async function v2MwfOtvor(){
+  const el = v2DetPanel(); el.dataset.rezim = 'mwf'; el.classList.add('open');
+  el.querySelector('#v2-det-t').textContent = '📋 Prepis do MWF';
+  el.querySelector('#v2-det-b').innerHTML = '<div class="adr-m" style="padding:12px">Načítavam…</div>';
+  await v2MwfPocet(); v2MwfRender();
+}
+function v2MwfRender(){
+  const b = document.getElementById('v2-det-b'); if (!b) return;
+  const naz = { zapis: 'NOVÁ', zmena: 'ZMENA', storno: 'STORNO' };
+  if (!_v2MwfData.length){ b.innerHTML = '<div class="adr-m" style="padding:12px">✓ Všetko je zapísané v MWF.</div>'; return; }
+  const kop = (txt, lab) => txt ? `<span class="v2-kop" data-kop="${_v2esc(txt)}" title="Kopírovať">${lab ? '<span class="adr-m">' + lab + '</span> ' : ''}<b>${_v2esc(txt)}</b> ⧉</span>` : '';
+  b.innerHTML = `<div class="adr-m" style="margin-bottom:6px">Klik na hodnotu ju skopíruje. Po zápise v MWF odškrtni ✓. Najstaršie hore.</div>`
+    + _v2MwfData.map(r => `<div class="v2-mwf-r v2-mwf-${r.dovod}" data-id="${_v2esc(r.id_obj)}">
+        <div class="v2-mwf-h"><span class="v2-mwf-dov">${naz[r.dovod] || r.dovod}</span>${kop(r.id_obj)}${r.fiktiv ? ' <span class="adr-m">· fiktív</span>' : ''}
+          <button type="button" class="btn btn-green btn-xs v2-mwf-ok">✓ v MWF</button></div>
+        ${r.dovod === 'storno' ? '<div class="v2-mwf-v">Stornovať objednávku v MWF</div>' : `<div class="v2-mwf-v">${kop(_v2DatumMwf(r.plan), 'termín')} ${kop(r.cas_od && (r.cas_od + (r.cas_do ? '–' + r.cas_do : '')), 'čas')} ${kop(r.technik, 'technik')}</div>`}
+        <div class="adr-m">${_v2esc(r.meno || '')}${r.adresa ? ' · ' + _v2esc(r.adresa) : ''} · ${_v2ts(r.zmenene)}</div>
+      </div>`).join('');
+}
+async function v2Kopiruj(txt){
+  try { await navigator.clipboard.writeText(txt); return true; }
+  catch (_){
+    const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+    t.remove(); return ok;
+  }
+}
+document.addEventListener('click', async ev => {
+  const k = ev.target.closest('.v2-kop');
+  if (k){ const ok = await v2Kopiruj(k.dataset.kop); k.classList.add('v2-kop-ok'); setTimeout(() => k.classList.remove('v2-kop-ok'), 900); if (!ok) toast('⚠ Kopírovanie zlyhalo'); return; }
+  const b = ev.target.closest('.v2-mwf-ok'); if (!b) return;
+  const row = b.closest('.v2-mwf-r'), id = row.dataset.id;
+  b.disabled = true;
+  try {
+    await api('PATCH', '/api/v2/mwf-prepis/' + encodeURIComponent(id), { v_mwf: true });
+    _v2MwfData = _v2MwfData.filter(r => r.id_obj !== id);
+    row.classList.add('v2-mwf-hotovo'); setTimeout(() => { v2MwfRender(); v2MwfPocet(); }, 350);
+  } catch (e){ b.disabled = false; toast('⚠ ' + e.message); }
+});
+// panel detailu z karty adresy prepne režim späť
+const _v2DetOtvorOrig = v2DetOtvor;
+v2DetOtvor = function(){ const el = v2DetPanel(); el.dataset.rezim = 'detail'; return _v2DetOtvorOrig.apply(this, arguments); };
+setInterval(v2MwfPocet, 60000);
+setTimeout(v2MwfPocet, 3000);
 </script>
 <script src="poruchy_modul_v10.js"></script>
 <div class="v2-badge">V2 TEST · Dispečing 2.0</div>
