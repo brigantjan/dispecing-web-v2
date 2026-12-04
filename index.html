@@ -468,10 +468,14 @@ body[data-role="technik"] #page5 { display:flex!important; flex-direction:column
 .v2-fronta-ctrl .v2-potvrd{background:#b45309!important}
 .v2-hrom{margin:0 4px 0 0;flex:0 0 auto}
 #mwf-list .mwf-item{flex-wrap:wrap}
-.v2-ai{order:10;flex:1 0 100%;font-size:10.5px;border-radius:3px;padding:1px 5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-ai{order:10;flex:1 0 100%;font-size:10.5px;border-radius:3px;padding:1px 5px;margin-top:2px;white-space:normal;line-height:1.4}
 .v2-ai-ok{background:#e8f5e9;color:#1b5e20}
 .v2-ai-warn{background:#fff7ed;color:#9a3412}
 .v2-ai-manual,.v2-ai-skip{background:#f1f5f9;color:var(--muted)}
+.v2-ai-wait{background:#f1f5f9;color:#334155}
+.v2-adr-s{color:#1e40af}
+.v2-adr-s[data-v2-adrdet]{cursor:pointer;text-decoration:underline dotted}
+.v2-adr-pozor{color:#9a3412;font-weight:600}
 .v2-mwf-btn{background:#f3f4f6;border:1px solid var(--border2);color:var(--text);margin-left:4px}
 .v2-mwf-btn.v2-mwf-ma{background:#fff7ed;border-color:#fdba74;color:#9a3412}
 .v2-mwf-r{border:1px solid #e2e8f0;border-left:4px solid #1565c0;border-radius:5px;padding:6px 8px;margin-bottom:6px;transition:opacity .3s}
@@ -8879,7 +8883,8 @@ function v2AiNahlad(it){
   if (!_v2JeBalicek(it)) return null;
   if (it._is_dup) return { stav: 'skip', txt: 'duplikát' };
   if (it._no_parse || !it.id_objednavky) return { stav: 'skip', txt: 'nečitateľný mail' };
-  const k = MOCK_OBJ.length + '|' + (it.typ || '') + (it.balik || '');
+  const _as = v2AdrStav(it.adresa);
+  const k = MOCK_OBJ.length + '|' + (it.typ || '') + (it.balik || '') + '|' + _as.stav;
   const c = _v2NahladCache.get(it.mail_uid);
   if (c && c.k === k) return c.n;
   const typ = (it.typ || '').trim(), balik = (it.balik || '').trim();
@@ -8899,8 +8904,16 @@ function v2AiNahlad(it){
       let casOd = it.cas_od || '', casDo = it.cas_do || '';
       if (!casOd){ try { const tw = aiTimeWindow(r.technik, plan); casOd = tw.cas_od || ''; casDo = tw.cas_do || ''; } catch (_) {} }
       const ok = (r.dovod === 'ok' || r.dovod === 'ok-tzp') && !preRez && !technikMaDovolenkuVDen(r.technik, plan);
-      n = { stav: ok ? 'ok' : 'warn', technik: r.technik, plan, casOd, casDo, dovod: r.dovod, preRez };
+      n = { stav: ok ? 'ok' : 'warn', technik: r.technik, plan, casOd, casDo, dovod: r.dovod, preRez, zrInfo: r.zrInfo || null };
     }
+  }
+  // F2.1 – pamäť adresy: bez kontroly adresy nie je nič „zelené“
+  n.adr = _as;
+  n.priznaky = _as.stav === 'ok' ? v2AdrPriznaky(_as.data, n.zrInfo) : [];
+  if (n.stav === 'ok'){
+    if (_as.stav === 'nacitava'){ n.stav = 'wait'; }
+    else if (_as.stav === 'chyba'){ n.stav = 'warn'; n.priznaky = ['adresu sa nepodarilo skontrolovať']; }
+    else if (n.priznaky.length){ n.stav = 'warn'; }
   }
   _v2NahladCache.set(it.mail_uid, { k, n });
   return n;
@@ -8910,6 +8923,7 @@ function v2AiNahlad(it){
 const _v2RenderMwfOrig = renderMwfList;
 renderMwfList = function(){
   _v2RenderMwfOrig.apply(this, arguments);
+  try { v2AdrPrefetch(mwfQueue.filter(it => _v2JeBalicek(it) && _v2TypPovoleny(it) && !it._is_dup && !it._no_parse)); } catch (e) { console.warn('[V2] adresy:', e); }
   try { v2FrontaDoplnRiadky(); } catch (e) { console.warn('[V2] fronta:', e); }
 };
 function v2FrontaDoplnRiadky(){
@@ -8925,6 +8939,10 @@ function v2FrontaDoplnRiadky(){
       s.innerHTML = `→ <b>${_v2esc(n.technik)}</b> · ${fmtD(n.plan)}${n.casOd ? ' ' + _v2esc(n.casOd) : ''}${n.preRez ? ' · po LT' : ''}`;
       s.title = n.stav === 'ok' ? 'AI návrh je jednoznačný – dá sa schváliť hromadne' : 'AI návrh treba skontrolovať vo formulári (dôvod: ' + (n.dovod || '') + ')';
     } else s.textContent = n.txt;
+    const a = v2AdrSuhrnHtml(n, it);
+    if (a) s.insertAdjacentHTML('beforeend', a);
+    if (n.stav === 'wait') s.title = 'Kontrolujem, čo sa na adrese už robilo…';
+    else if (n.priznaky && n.priznaky.length) s.title = 'Skontroluj vo formulári: ' + n.priznaky.join(', ');
     btn.before(s);
     if (n.stav === 'ok'){
       const cb = document.createElement('input');
@@ -9112,6 +9130,139 @@ const _v2DetOtvorOrig = v2DetOtvor;
 v2DetOtvor = function(){ const el = v2DetPanel(); el.dataset.rezim = 'detail'; return _v2DetOtvorOrig.apply(this, arguments); };
 setInterval(v2MwfPocet, 60000);
 setTimeout(v2MwfPocet, 3000);
+
+// ════════════════════════════════════════════════════════════
+// V2 / F2.1: PAMÄŤ ADRESY VO FRONTE + PREFERENCIA ZRIAĎOVATEĽA
+// • Pre každý balíček vo fronte sa na pozadí zistí, čo sa na adrese už robilo (/api/v2/adresa).
+// • Riadok nie je zelený (nedá sa schváliť hromadne), kým adresa nie je skontrolovaná, a ani vtedy,
+//   ak je na adrese otvorená objednávka, nedávne zriadenie / porucha po zriadení, alebo aktívny
+//   zriaďovateľ, ktorého AI nemohla použiť.
+// • AI uprednostní aktívneho zriaďovateľa adresy, ak ho môže použiť: má skills a okres, nie je
+//   na dovolenke, nemá plno a termín nie je neskôr ako 1 pracovný deň po pôvodnom návrhu
+//   (pri ADD max. do LT). Zmluvná kvóta Weiss sa neprepisuje.
+// ════════════════════════════════════════════════════════════
+const _v2AdrInfo = new Map();               // kľúč adresy -> {t, data|null, chyba}
+const _v2AdrFronta = [], _v2AdrCaka = new Set();
+let _v2AdrBezi = 0, _v2ReRenderT = null;
+function _v2TypPovoleny(it){ try { return _mwfTypPovoleny(it); } catch (_) { return true; } }
+function _v2AdrKey(a){ return String(a || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function v2AdrStav(a){
+  const k = _v2AdrKey(a); if (k.length < 6) return { stav: 'ok', data: null };
+  const h = _v2AdrInfo.get(k);
+  if (!h || Date.now() - h.t > 10 * 60000) return { stav: 'nacitava', data: null };
+  return h.chyba ? { stav: 'chyba', data: null } : { stav: 'ok', data: h.data };
+}
+function v2AdrUloz(a, data, chyba){ _v2AdrInfo.set(_v2AdrKey(a), { t: Date.now(), data: data || null, chyba: !!chyba }); }
+function v2AdrPrefetch(items){
+  for (const it of items){
+    const k = _v2AdrKey(it.adresa);
+    if (k.length < 6 || _v2AdrCaka.has(k) || v2AdrStav(it.adresa).stav !== 'nacitava') continue;
+    _v2AdrCaka.add(k); _v2AdrFronta.push(it);
+  }
+  _v2AdrPump();
+}
+function _v2AdrPump(){
+  while (_v2AdrBezi < 2 && _v2AdrFronta.length){
+    const it = _v2AdrFronta.shift(); _v2AdrBezi++;
+    api('GET', '/api/v2/adresa?' + new URLSearchParams({ adresa: it.adresa, vylucit: (it.id_objednavky || '').toUpperCase() }).toString())
+      .then(d => v2AdrUloz(it.adresa, d, false))
+      .catch(() => v2AdrUloz(it.adresa, null, true))
+      .finally(() => { _v2AdrBezi--; _v2AdrCaka.delete(_v2AdrKey(it.adresa)); _v2NahladCache.delete(it.mail_uid); _v2ReRender(); _v2AdrPump(); });
+  }
+}
+function _v2ReRender(){
+  clearTimeout(_v2ReRenderT);
+  _v2ReRenderT = setTimeout(() => { if (!_v2Batch) renderMwfList(); }, 300);
+}
+// Karta adresy z F1 (formulár) plní tú istú pamäť – AI ju potom využije aj vo formulári
+const _v2AdrRenderOrig = adrHistRender;
+adrHistRender = function(c, d){
+  if (c && c.typ === 'nova'){ const el = document.getElementById(c.pole); if (el && el.value) v2AdrUloz(el.value, d, false); }
+  return _v2AdrRenderOrig.apply(this, arguments);
+};
+
+function v2AdrPriznaky(d, zrInfo){
+  const p = [];
+  if (!d) return p;
+  const pol = (d.polozky || []).filter(x => x.zhoda === 'presna');
+  if (pol.some(x => x.druh === 'balicek' && (x.stav === 'otvorená' || x.stav === 'aktiv. po LT'))) p.push('na adrese je otvorená objednávka');
+  if (d.zriadene_pred_dni != null) p.push(`zriadené pred ${d.zriadene_pred_dni} d.`);
+  if (pol.some(x => x.po_zriadeni_dni != null)) p.push('porucha krátko po zriadení');
+  if (zrInfo && zrInfo.stav === 'nedostupny') p.push(`zriaďovateľ ${zrInfo.meno} teraz nemôže`);
+  return p;
+}
+function v2AdrSuhrnHtml(n, it){
+  const as = n.adr || {};
+  if (as.stav === 'nacitava') return ' <span class="v2-adr-s adr-m">· 📍 kontrolujem adresu…</span>';
+  if (as.stav === 'chyba') return ' <span class="v2-adr-s v2-adr-pozor">· 📍 adresa nezistená</span>';
+  const d = as.data; if (!d) return '';
+  const pol = (d.polozky || []).filter(x => x.zhoda === 'presna' || x.zhoda === 'cislo');
+  const z = d.zriadovatel, casti = [];
+  if (n.zrInfo && n.zrInfo.stav === 'preferovany') casti.push(`<b>zriaďovateľ ${_v2esc(n.zrInfo.meno)}</b>`);
+  else if (z){
+    const t = (z.technici || [])[0];
+    if (t) casti.push(`zriadil ${_v2esc(String(t.meno).split(' ')[0])} ${fmtD(z.datum) || ''}`);
+  }
+  const nb = pol.filter(x => x.druh !== 'porucha').length, np = pol.filter(x => x.druh === 'porucha').length;
+  if (nb) casti.push(`${nb}× balíček`);
+  if (np) casti.push(`${np}× porucha`);
+  const prz = n.priznaky || [];
+  if (!casti.length && !prz.length) return '';
+  return ` <span class="v2-adr-s${prz.length ? ' v2-adr-pozor' : ''}" data-v2-adrdet="${_v2esc(it.mail_uid)}" title="Zobraziť, čo sa na adrese robilo">· 📍 ${casti.join(' · ')}`
+    + (prz.length ? ' · ⚠ ' + prz.map(_v2esc).join(' · ⚠ ') : '') + '</span>';
+}
+document.addEventListener('click', ev => {
+  const s = ev.target.closest('[data-v2-adrdet]'); if (!s) return;
+  const it = mwfQueue.find(x => x.mail_uid === s.dataset.v2Adrdet); if (!it) return;
+  const st = v2AdrStav(it.adresa); if (st.stav !== 'ok' || !st.data) return;
+  const el = v2DetPanel(); el.dataset.rezim = 'adresa'; el.classList.add('open');
+  el.querySelector('#v2-det-t').textContent = '📍 ' + (it.adresa || '');
+  el.querySelector('#v2-det-b').innerHTML = '<div class="adr-hist" id="v2-adr-det"></div>';
+  adrHistRender({ box: 'v2-adr-det', typ: 'uprava' }, st.data);
+});
+
+// ── AI: preferencia zriaďovateľa adresy ─────────────────────
+const _v2AiNavrhniOrig = aiNavrhni;
+aiNavrhni = function(vst){
+  const r = _v2AiNavrhniOrig.apply(this, arguments);
+  try { return v2PreferujZriadovatela(vst || {}, r); }
+  catch (e){ console.warn('[V2] zriaďovateľ:', e); return r; }
+};
+function v2PreferujZriadovatela(vst, r){
+  if (!r || !['ok', 'ok-overload', 'ok-tzp'].includes(r.dovod)) return r;
+  const st = v2AdrStav(vst.adresa); if (st.stav !== 'ok' || !st.data || !st.data.zriadovatel) return r;
+  const tz = (st.data.zriadovatel.technici || []).find(t => t.aktivny); if (!tz) return r;
+  const Z = (TECHNICI || []).find(m => _v2menoKluc(m) === _v2menoKluc(tz.meno));
+  if (!Z) return { ...r, zrInfo: { meno: tz.meno, stav: 'mimo' } };            // nie je technik tohto strediska
+  if (Z === r.technik) return { ...r, zrInfo: { meno: Z, stav: 'zhoda' }, dovody: [...(r.dovody || []), 'zriaďoval na tejto adrese'] };
+  const okres = (vst.okres || '').toUpperCase();
+  // Kandidátne dni pre zriaďovateľa
+  const dni = [];
+  if (vst.tzpPlan) dni.push(vst.tzpPlan);
+  else {
+    const lim = iso2date(r.plan); lim.setDate(lim.getDate() + 1);
+    while (!jePracovny(lim)) lim.setDate(lim.getDate() + 1);
+    let limIso = date2iso(lim);
+    if (vst.isAdd && vst.lt && !(r.plan > vst.lt) && limIso > vst.lt) limIso = vst.lt;   // ADD: neposunúť za LT
+    const d = iso2date(aiMinPlanDate());
+    for (let i = 0; i < 30 && date2iso(d) <= limIso; i++){ if (jePracovny(d)) dni.push(date2iso(d)); d.setDate(d.getDate() + 1); }
+  }
+  // najprv deň, ktorý navrhla AI, potom najbližšie dni k nemu (pri rovnosti skorší)
+  const t0 = iso2date(r.plan).getTime();
+  dni.sort((a, b) => (Math.abs(iso2date(a) - t0) - Math.abs(iso2date(b) - t0)) || (a < b ? -1 : 1));
+  let model = null; try { model = ai3Model(vst.vylucId); } catch (_) {}
+  for (const den of dni){
+    if (!aiKvalifikovaniTechnici(vst.typ, vst.balik, den, okres).includes(Z)) continue;
+    if (model && ai3Plny(model, Z, den)) continue;
+    if (technikMaDovolenkuVDen(Z, den)) continue;
+    const t3 = (r.top || []).find(x => x.technik === Z);
+    return { ...r, technik: Z, plan: den, istotaTechnik: t3 ? t3.pstT : r.istotaTechnik,
+             top: [{ technik: r.technik, plan: r.plan, pstT: r.istotaTechnik || 0 }, ...(r.top || []).filter(x => x.technik !== Z && x.technik !== r.technik)],
+             zrInfo: { meno: Z, stav: 'preferovany', povodny: r.technik },
+             dovody: [...(r.dovody || []), `zriaďoval na tejto adrese (AI by inak zvolila ${r.technik})`] };
+  }
+  return { ...r, zrInfo: { meno: Z, stav: 'nedostupny' } };
+}
 </script>
 <script src="poruchy_modul_v10.js"></script>
 <div class="v2-badge">V2 TEST · Dispečing 2.0</div>
