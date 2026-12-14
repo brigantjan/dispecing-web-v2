@@ -9823,7 +9823,20 @@ async function v2EmaKoniec(chybaStartu){
     v2EmaRiadok(o ? 'ok' : 'err', o ? `✓ Zapísaná: ${o.zdroj} · ${fmtD(o.plan)} ${o.cas_od || ''} → pribudla v Prepise do MWF` : '⚠ Objednávka sa nezapísala – pozri súhrn');
     try { v2MwfPocet(); } catch (_) {}
   }
+  v2EmaObnovPohlad();
   if (_v2EmaRad.length) setTimeout(v2EmaDalsi, 2500);
+}
+
+// Po hovore: súhrnný panel hromadného schválenia by zakryl Kapacitu technikov (výsledok je v paneli Emy),
+// fronta musí ostať viditeľná a formulár prázdny.
+function v2EmaObnovPohlad(){
+  try { v2DetZavri(); } catch (_) {}
+  try { if (typeof switchTab === 'function' && !document.getElementById('page0')?.classList.contains('active')) switchTab(0); } catch (_) {}
+  try { subSwitch('auto'); } catch (_) {}
+  try { const f = MWF_FILTER[_mwfRezim()]; if (f && !f.bal){ f.bal = true; } } catch (_) {}
+  _v2Mapa = null; renderMwfList(); updateMwfBadge();
+  try { const cf = document.getElementById('cap-from').value || T, ct = document.getElementById('cap-to').value || dt(9); renderCapTbl(cf, ct); } catch (_) {}
+  const p = document.getElementById('mwf-panel'); if (p) p.scrollIntoView({ block: 'nearest' });
 }
 
 // ── Panel s prepisom hovoru ───────────────────────────────────
