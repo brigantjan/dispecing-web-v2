@@ -9824,11 +9824,13 @@ function aiKreslit(){
   if (_aiDetUid) aiHovoryNacitaj(_aiDetUid);
 }
 
-const _AI_CHIPS = [['nove', 'Na spracovanie'], ['vratene', 'Vrátené od AI'], ['rad', 'V rade na volanie'], ['vola', 'Volá sa']];
+const _AI_CHIPS = [['nove', 'Na spracovanie'], ['vratene', 'z toho vrátené od AI'], ['rad', 'V rade na volanie'], ['vola', 'Volá sa']];
 function aiZoznamHtml(kat, mapa){
   if (!kat[_aiFilter]) _aiFilter = 'nove';
-  const chips = _AI_CHIPS.map(([k, t]) => `<button type="button" class="v2ai-chip${_aiFilter === k ? ' act' : ''}${k === 'vratene' && kat[k].length ? ' v2ai-chip-or' : ''}" data-ai-filter="${k}">${t} ${kat[k].length}</button>`).join('');
-  const zoz = kat[_aiFilter];
+  // „Na spracovanie“ = nové aj vrátené od AI spolu, v jednom poradí (aktivačné hore) – vrátená aktivačná sa nestratí pod neaktivačnými
+  const pocet = k => k === 'nove' ? kat.nove.length + kat.vratene.length : kat[k].length;
+  const chips = _AI_CHIPS.map(([k, t]) => `<button type="button" class="v2ai-chip${_aiFilter === k ? ' act' : ''}${k === 'vratene' && kat[k].length ? ' v2ai-chip-or' : ''}" data-ai-filter="${k}">${t} ${pocet(k)}</button>`).join('');
+  const zoz = _aiFilter === 'nove' ? aiZorad([...kat.nove, ...kat.vratene]) : kat[_aiFilter];
   let h = `<div class="v2ai-lh"><h1>Zásobník objednávok</h1>${chips}</div>
     <p class="v2ai-pozn">Poradie: najprv aktivačné (podľa LT, najbližší hore), potom ostatné podľa dátumu prijatia.</p>`;
   if (!zoz.length) return h + `<div class="v2ai-prazdne">${{ nove: '✓ Nič na spracovanie.', vratene: 'Žiadne vrátené objednávky.', rad: 'Rad na volanie je prázdny.', vola: 'Práve sa nevolá.' }[_aiFilter]}</div>`;
