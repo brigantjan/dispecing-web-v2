@@ -511,24 +511,80 @@ body[data-role="technik"] #page5 { display:flex!important; flex-direction:column
 .v2-kop:hover{background:#dbeafe}
 .v2-kop-ok{background:#c8e6c9!important}
 .v2-det-chyba{background:#fef2f2;border:1px solid #fecaca}
-.v2-demo-ctrl{display:inline-flex;gap:4px;margin-left:auto}
-.v2-demo-btn{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}
-.v2-ema-btn{background:#7c3aed;border-color:#6d28d9;color:#fff}
-.v2-ema-btn:disabled{opacity:.5}
-.v2-demo-row{background:#faf5ff}
-.v2-ema-live{color:#b91c1c;font-weight:700;font-size:11px;animation:v2pulz 1s infinite}
-@keyframes v2pulz{50%{opacity:.4}}
-.v2-ema{position:fixed;right:14px;bottom:40px;width:min(460px,92vw);height:min(440px,60vh);z-index:99990;display:none;flex-direction:column;background:#fff;border:2px solid #7c3aed;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.v2-ema{display:none;flex-direction:column;background:#fff;border:2px solid #7c3aed;border-radius:10px;height:380px;margin-top:14px}
 .v2-ema-h{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px;background:#7c3aed;color:#fff;font-weight:700;font-size:13px;border-radius:7px 7px 0 0}
-.v2-ema-b{flex:1;overflow:auto;padding:8px 10px;font-size:15px;line-height:1.4}
-.v2-ema-r{margin:4px 0}
-.v2-ema-ema{color:#4c1d95}
-.v2-ema-zak{color:#0f172a;text-align:right}
-.v2-ema-sys{color:#64748b;font-size:12px}
-.v2-ema-ok{color:#15803d;font-weight:700}
-.v2-ema-warn{color:#b45309;font-weight:700}
-.v2-ema-err{color:#b91c1c;font-weight:700}
-.v2-ema-sep{border-top:1px dashed #cbd5e1;margin:8px 0}
+.v2-ema-b{flex:1;overflow:auto;padding:8px 10px;font-size:14px;line-height:1.45}
+.v2-ema-f{padding:4px 10px 6px;font-size:11px;color:#64748b}
+.v2-ema-r{margin:4px 0}.v2-ema-ema{color:#4c1d95}.v2-ema-zak{color:#0f172a;text-align:right}.v2-ema-sys{color:#64748b;font-size:12px}
+.v2-ema-ok{color:#15803d;font-weight:700}.v2-ema-warn{color:#b45309;font-weight:700}.v2-ema-err{color:#b91c1c;font-weight:700}.v2-ema-sep{border-top:1px dashed #cbd5e1;margin:8px 0}
+.v2-ema-live{color:#b91c1c;font-weight:700;animation:v2pulz 1s infinite}@keyframes v2pulz{50%{opacity:.4}}
+#app.mod-poruchy #v2-fronta-ctrl,#app.mod-poruchy #v2-mwf-btn,#app.mod-poruchy #v2ai-btn{display:none!important}
+.v2ai-btn{background:#ede9fe!important;color:#5b21b6!important;font-weight:700}
+body.v2ai-on{overflow:hidden}
+.v2ai{position:fixed;inset:0;z-index:4000;background:#f1f5f9;display:none;flex-direction:column;font-size:13px;color:#0f172a}
+.v2ai-h{background:#1e3a8a;color:#fff;padding:9px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.v2ai-logo{font-size:16px}.v2ai-st{font-size:12px;color:#bfdbfe}.v2ai-user{margin-left:auto;font-size:12px;color:#bfdbfe}
+.v2ai-rez{display:flex;align-items:center;gap:6px;margin-left:16px;font-size:12px;color:#bfdbfe}
+.v2ai-seg{display:flex;background:#1e40af;border-radius:9px;padding:3px;gap:3px}
+.v2ai-seg button{border:0;background:transparent;color:#dbeafe;font:600 13px inherit;font-family:inherit;padding:6px 12px;border-radius:7px;cursor:pointer}
+.v2ai-seg button.act{background:#fff;color:#1e3a8a;font-weight:700;cursor:default}
+.v2ai-bar{background:#fff;border-bottom:1px solid #e2e8f0;padding:8px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.v2ai-bar-r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.v2ai-fial{background:#6d28d9!important;border-color:#5b21b6!important;color:#fff!important}
+.v2ai-fial:disabled{opacity:.45}
+.v2ai-cnt{background:#b91c1c;color:#fff;border-radius:999px;padding:0 7px;margin-left:3px}
+.v2ai-main{flex:1;display:flex;flex-wrap:wrap;gap:16px;padding:14px 18px;overflow:auto;align-items:flex-start}
+.v2ai-l{flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.v2ai-r{flex:1 1 640px;min-width:0;position:sticky;top:0}
+.v2ai-lh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.v2ai-lh h1{margin:0 10px 0 0;font-size:17px}
+.v2ai-chip{font:600 12px inherit;font-family:inherit;border-radius:999px;padding:5px 11px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer}
+.v2ai-chip.act{background:#0f172a;color:#fff;border-color:#0f172a}.v2ai-chip-or:not(.act){border-color:#fb923c;color:#c2410c}
+.v2ai-pozn{margin:0;font-size:12px;color:#475569}
+.v2ai-prazdne{background:#fff;border:1px dashed #cbd5e1;border-radius:10px;padding:18px;color:#475569}
+.v2ai-sep{display:flex;align-items:center;gap:10px;font-weight:700;font-size:11px;color:#475569;letter-spacing:.04em;text-transform:uppercase}
+.v2ai-sep::after{content:'';flex:1;border-top:1px solid #cbd5e1}
+.v2ai-k{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px 14px;display:flex;flex-direction:column;gap:9px}
+.v2ai-k h2{margin:0;font-size:14px}
+.v2ai-k-vrat{border:2px solid #fb923c}.v2ai-k-warn{border:2px solid #f59e0b}.v2ai-k-rad{border:1px dashed #a78bfa}.v2ai-k-vola{border:2px solid #6d28d9}
+.v2ai-kh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.v2ai-id{font-weight:700;font-size:14px;background:none;border:0;padding:0;color:#1d4ed8;cursor:pointer;font-family:inherit}
+b.v2ai-id{color:#0f172a;cursor:default}
+.v2ai-lt{margin-left:auto;font-weight:600;font-size:12px;color:#475569}
+.v2ai-tag{font-weight:700;font-size:11px;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.v2ai-tag-add{background:#1e40af;color:#fff}.v2ai-tag-ok{background:#dcfce7;color:#166534}.v2ai-tag-or{background:#ffedd5;color:#9a3412}.v2ai-tag-red{background:#fee2e2;color:#991b1b}
+.v2ai-nb{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;background:#f5f3ff;border-radius:8px;padding:8px 10px}
+.v2ai-nb-warn{background:#fffbeb}
+.v2ai-nb label{display:flex;flex-direction:column;gap:2px}
+.v2ai-nb-t{font-weight:700;font-size:12px;color:#5b21b6;align-self:center}
+.v2ai .lbl{font-weight:600;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#475569}
+.v2ai .fld{font:500 13px inherit;font-family:inherit;border:1px solid #cbd5e1;border-radius:6px;padding:4px 6px;background:#fff;color:#0f172a}
+.v2ai-ok{color:#15803d;font-size:12px;align-self:center}.v2ai-pozor{color:#b45309;font-size:12px;align-self:center;cursor:pointer;text-decoration:underline dotted}
+.v2ai-varov{color:#b45309;font-weight:600;font-size:12px}.v2ai-chyba{color:#b91c1c}
+.v2ai-vrat{background:#fff7ed;border-radius:8px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.v2ai-vrat b{color:#c2410c}
+.v2ai-kb{display:flex;flex-wrap:wrap;gap:7px}.v2ai-vpravo{margin-left:auto}.v2ai-vymaz{color:#b91c1c}
+.v2ai-link{background:none;border:0;color:#1d4ed8;font-weight:700;cursor:pointer;font-family:inherit;font-size:12px;padding:0;margin-left:auto}
+.v2ai-radr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.v2ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.v2ai-kv{display:flex;flex-direction:column;gap:1px}
+.v2ai-hov{border-top:1px solid #e2e8f0;padding-top:8px;margin-top:8px}.v2ai-hov-h{font-size:12px;margin-bottom:4px}
+.v2ai-zhrn{background:#f8fafc;border-radius:6px;padding:6px 8px;margin-bottom:6px}
+.v2ai-prepis{font-size:13px;line-height:1.45}
+.v2ai-kap{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px 14px;display:flex;flex-direction:column;gap:8px}
+.v2ai-kap-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.v2ai-kap-h h2{margin:0 auto 0 0;font-size:14px}
+.v2ai-kap-h label{display:flex;gap:4px;align-items:center;font-size:12px}
+.v2ai-kap-s{overflow-x:auto}
+.v2ai-kt{border-collapse:collapse;width:100%}
+.v2ai-kt th,.v2ai-kt td{border:1px solid #cbd5e1;padding:5px 4px;text-align:center;font-size:12px;white-space:nowrap}
+.v2ai-kt th{background:#f1f5f9;font-weight:600}
+.v2ai-kt .v2ai-kt-t{text-align:left;font-weight:600;padding:5px 7px}
+.v2ai-kt-sv{background:#f1f5f9!important;color:#94a3b8}.v2ai-kt-dov{background:#f1f5f9;color:#64748b}
+.v2ai-kt-z{background:#dcfce7}.v2ai-kt-o{background:#fed7aa}.v2ai-kt-c{background:#fecaca}
+.v2ai-kt-f{box-shadow:inset 0 0 0 2px #c4b5fd}
+.v2ai-kt-hl{outline:3px solid #6d28d9;outline-offset:-3px}
+.v2ai-leg{display:inline-block;border-radius:3px}
+.v2ai-plus{color:#6d28d9;font-weight:700}.v2ai-por{color:#b91c1c;font-weight:700}
+.v2ai-tim{font-size:9px;color:#d97706;font-weight:700;background:#fef3c7;padding:1px 4px;border-radius:3px}
 .v2-badge{position:fixed;bottom:8px;left:8px;z-index:99999;background:#7c3aed;color:#fff;font:700 11px/1 sans-serif;padding:5px 8px;border-radius:4px;opacity:.92;pointer-events:none}
 </style>
 </head>
@@ -9538,131 +9594,564 @@ async function v2UlozVysledok(vysledok, x){
 setInterval(() => v2KontaktNacitaj(), 60000);
 setTimeout(() => v2KontaktNacitaj(true), 2500);
 // ════════════════════════════════════════════════════════════
-// V2 / DEMO: AI AGENT „EMA“ VOLÁ ZÁKAZNÍKOM (ukážka pre vedenie)
-// • 🎬 Demo AI – do fronty pridá 3 vymyslené objednávky (ID DEMO-…, len v tomto prehliadači).
-// • 🤖 – Ema „zavolá“ zákazníkovi v prehliadači (mikrofón + reproduktory, zákazníka hrá človek).
-//   Ponúkne JEDEN termín (AI návrh). Protinávrh počíta AI plánovač (max do LT).
-// • Výsledok sa zapíše ako pri ústredni (v2_kontakt). Dohodnutá objednávka sa po hovore
-//   sama zapíše technikovi (tá istá cesta ako hromadné schválenie) → Prepis do MWF.
-// • 🧹 Zmazať demo – zmaže všetky DEMO-… záznamy (backend /api/v2/demo/zmaz).
-// Telefón ani ústredňa sa nepoužívajú. Volá sa len DEV databáza (V2 backend).
+// V2 / AI REŽIM (Dispečing 2.0) – len balíčky
+// • Tretí spôsob práce vedľa Automatického a Manuálneho zápisu (tie ostávajú ako záloha).
+// • Celá obrazovka: zásobník objednávok z mailu s návrhom AI (technik · termín · čas) +
+//   Kapacita technikov (aj s nezapísanými návrhmi) + Prepis do MWF.
+// • Poradie: najprv aktivačné (ADD = „A“) podľa LT, potom ostatné podľa dátumu prijatia.
+//   AI obsadzuje kapacitu v tom istom poradí.
+// • Dispečérka návrh opraví / doplní typ a balík → „Na volanie AI“ alebo „Zapísať bez volania“.
+// • Rad na volanie spustí „▶ Spustiť volania“: asistentka Ema volá jednu objednávku po druhej
+//   (vo V2 do prehliadača dispečérky – mikrofón + reproduktory, so živým prepisom).
+//   Dohodnuté → hneď sa zapíše technikovi (→ Prepis do MWF). Nedohodnuté / nedvíha → späť
+//   do zásobníka s dôvodom a prepisom hovoru. Po 3× nedvíha sa dá vrátiť do ST (storno).
 // ════════════════════════════════════════════════════════════
 const V2_EMA_AGENT_ID = 'agent_3201m9tajvczf8ss2kak33pby9q6';                                   // Agent ID z ElevenLabs (agent_…)
-const V2_EMA_SDK = 'elevenlabs_client_1.42.1.js';             // knižnica ElevenLabs (MIT), uložená vedľa index.html
-const _V2_DEMO_PREFIX = 'DEMO-';
+const V2_EMA_SDK = 'elevenlabs_client_1.42.1.js';             // knižnica ElevenLabs (MIT), vedľa index.html
+const V2_AI_NEDVIHA_STORNO = 3;                               // od koľkých neprijatých hovorov sa dá vrátiť do ST
 const _V2_MESIAC = ['januára','februára','marca','apríla','mája','júna','júla','augusta','septembra','októbra','novembra','decembra'];
 const _V2_DEN = ['nedeľa','pondelok','utorok','streda','štvrtok','piatok','sobota'];
 const _V2_DEN_V = ['v nedeľu','v pondelok','v utorok','v stredu','vo štvrtok','v piatok','v sobotu'];
-const _V2_DEMO_DATA = [
-  { meno: 'Peter Ukážkový',  adresa: 'Žilina, Slnečná 97', ulica: 'Slnečná 97, Žilina', typ: 'O', balik: 'O2', sluzba: 'Magio internet a televízia' },
-  { meno: 'Jana Vzorová',    adresa: 'Rajec, Lúčna 77',    ulica: 'Lúčna 77, Rajec',    typ: 'O', balik: 'O5', sluzba: 'Magio internet' },
-  { meno: 'Marek Skúšobný',  adresa: 'Bytča, Jarná 88',    ulica: 'Jarná 88, Bytča',    typ: 'M', balik: 'M1', sluzba: 'Magio televízia' },
-];
-let _v2Ema = null;              // { conv, uid, id, it, ponuka:{plan,casOd,casDo}, ponuknute:Set, vysledok, ukoncene }
-let _v2EmaRad = [];             // poradie pri „Navolať všetky“
-let _v2EmaSdk = null;
+const _V2_DEN_K = ['Ne','Po','Ut','St','Št','Pi','So'];
 
-function _v2JeDemo(it){ return !!(it && String(it.id_objednavky || '').toUpperCase().startsWith(_V2_DEMO_PREFIX)); }
+let _aiOn = false, _aiDetUid = null, _aiFilter = 'nove', _aiKapOd = '', _aiKapDo = '';
+let _aiMapa = null, _aiMapaP = '', _aiFantomy = [], _aiRenderT = null, _aiRadBezi = false;
+const _aiOver = new Map();       // uid -> úprava dispečérky {technik, plan, casOd, casDo}
+const _aiChyba = new Map();      // uid -> posledná chyba zápisu
+let _v2Ema = null, _v2EmaSdk = null;
+
+// ── Pomocné ───────────────────────────────────────────────────
+function _aiTyp(it){ return String((it && it.typ) || '').trim().toUpperCase(); }
+function aiSluzba(typ, pad){
+  const t = String(typ || '').trim().toUpperCase();
+  const m = t === 'M' ? ['Metalická prípojka', 'metalickej prípojky']
+          : (t === 'E' || t === 'O') ? ['Optická prípojka', 'optickej prípojky']
+          : t === 'TV' ? ['Televízna služba', 'televíznej služby']
+          : t === 'SAT' ? ['Satelitná služba', 'satelitnej služby']
+          : (t === 'PIV' || t === 'PV') ? ['Internet vzduchom', 'internetu vzduchom'] : null;
+  if (!m) return pad ? 'služby Telekomu' : (t || 'Typ neznámy');
+  return pad ? m[1] : m[0];
+}
+function _aiJeAdd(it){ return String((it && it.add) || '').trim().toUpperCase() === 'A'; }
 function _v2EmaTermin(iso, cas){
   const d = iso2date(iso); if (!d) return '';
   return `${_V2_DEN_V[d.getDay()]} ${d.getDate()}. ${_V2_MESIAC[d.getMonth()]}${cas ? ' o ' + cas.replace(/^0/, '') : ''}`;
 }
 function _v2EmaDatum(iso){ const d = iso2date(iso); return d ? `${_V2_DEN[d.getDay()]} ${d.getDate()}. ${_V2_MESIAC[d.getMonth()]} ${d.getFullYear()}` : ''; }
-function _v2PridajPracDni(iso, n){ const d = iso2date(iso); while (n > 0){ d.setDate(d.getDate() + 1); if (jePracovny(d)) n--; } return date2iso(d); }
+function _aiPracDni(odIso, n){ const d = iso2date(odIso), out = []; let g = 0; while (out.length < n && g++ < 60){ if (d.getDay() !== 0 && d.getDay() !== 6) out.push(date2iso(d)); d.setDate(d.getDate() + 1); } return out; }
+function _aiCasy(){ return ['06:00','06:30','07:00','07:30','08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00']; }
+function _aiRezimBalicky(){ return !(window.PoruchyModul && PoruchyModul.rezim === 'poruchy'); }
+function _aiSmie(){ return !!(_v2MaFrontu() && (typeof _mwfMaBalicky !== 'function' || _mwfMaBalicky())); }
 
-// ── Demo objednávky vo fronte ─────────────────────────────────
-function v2DemoPridaj(){
-  if (mwfQueue.some(_v2JeDemo)){ toast('Demo objednávky už sú vo fronte'); return; }
-  const kod = new Date().toISOString().slice(5, 16).replace(/\D/g, '').slice(2);   // ddHHmm
-  const lt = _v2PridajPracDni(T, 5);
-  _V2_DEMO_DATA.forEach((x, i) => {
-    mwfQueue.splice(i, 0, {
-      id_objednavky: `${_V2_DEMO_PREFIX}${kod}-${i + 1}`, meno: x.meno, adresa: x.adresa, typ: x.typ, balik: x.balik,
-      datum_prijatia: T, lt, termin_d: '', add: '', telefon: '0900 000 00' + (i + 1), kod_aktivity: '',
-      region: '', cas_od: '', cas_do: '', termin_z_predaja: false,
-      mail_uid: `demo-${kod}-${i + 1}`, subject: `Demo objednávka ${_V2_DEMO_PREFIX}${kod}-${i + 1}`,
-      porucha: null, _is_dup: false, _no_parse: false, _demo: { sluzba: x.sluzba, ulica: x.ulica },
+// ── Zásobník: položky, poradie, kategórie ─────────────────────
+function aiPolozky(){
+  return mwfQueue.filter(it => _v2JeBalicek(it) && _v2TypPovoleny(it) && !it._is_dup && !it._no_parse && it.id_objednavky);
+}
+function aiZorad(arr){
+  return arr.map((it, i) => ({ it, i })).sort((a, b) => {
+    const A = _aiJeAdd(a.it), B = _aiJeAdd(b.it);
+    if (A !== B) return A ? -1 : 1;
+    const x = (A ? a.it.lt : a.it.datum_prijatia) || '9999', y = (A ? b.it.lt : b.it.datum_prijatia) || '9999';
+    if (x !== y) return x < y ? -1 : 1;
+    return a.i - b.i;
+  }).map(o => o.it);
+}
+function aiKat(it){
+  if (_v2Ema && _v2Ema.uid === it.mail_uid) return 'vola';
+  const k = v2Kontakt(it.id_objednavky);
+  if (!k) return 'nove';
+  if (k.stav === 'na_volanie') return 'rad';
+  if (k.stav === 'nedviha' || k.stav === 'inokedy') return 'vratene';
+  return 'nove';            // zasobnik / dohodnute (nezapísané – napr. zlyhal zápis)
+}
+
+// Návrhy pre celý zásobník v poradí zásobníka: každý návrh sa „naoko“ započíta do kapacity pre ďalšie
+// (rovnako ako náhľad hromadného schválenia). Úprava dispečérky / termín v rade má prednosť pred AI.
+function aiNavrhy(){
+  const fronta = aiZorad(aiPolozky());
+  const podpis = MOCK_OBJ.length + '|' + fronta.map(it => {
+    const k = v2Kontakt(it.id_objednavky) || {}, o = _aiOver.get(it.mail_uid) || {};
+    return [it.mail_uid, it.typ, it.balik, v2AdrStav(it.adresa).stav, k.stav, k.termin, k.cas_od, k.technik, o.technik, o.plan, o.casOd].join(':');
+  }).join(',');
+  if (_aiMapa && podpis === _aiMapaP) return _aiMapa;
+  const mapa = new Map(), fantomy = [];
+  try {
+    fronta.forEach((it, i) => {
+      let n = _v2NahladJeden(it);
+      n = n ? { ...n } : { stav: 'skip', txt: '' };
+      const k = v2Kontakt(it.id_objednavky), o = _aiOver.get(it.mail_uid);
+      const pev = (o && o.technik && o.plan) ? o
+        : (k && (k.stav === 'na_volanie' || k.stav === 'dohodnute') && k.termin) ? { technik: k.technik || n.technik, plan: k.termin, casOd: k.cas_od || '', casDo: k.cas_do || '' } : null;
+      if (pev && pev.technik && pev.plan){
+        n.technik = pev.technik; n.plan = pev.plan; n.casOd = pev.casOd || ''; n.casDo = pev.casDo || (pev.casOd ? addTwoHours(pev.casOd) : '');
+        n.upravene = !!(o && o.technik);
+        if (n.stav === 'manual') n.stav = 'ok';
+      }
+      if (n.technik && n.plan){
+        n.dov = technikMaDovolenkuVDen(n.technik, n.plan);
+        n.poLt = _aiJeAdd(it) && it.lt && n.plan > it.lt && !n.tzp;
+        const ph = { id_obj: '__v2ai_' + i, meno: '', adresa: it.adresa || '', typ: it.typ || '', balik: it.balik || '',
+                     prijatia: it.datum_prijatia || T, plan: n.plan, real: '', lt: it.lt || '', zdroj: n.technik,
+                     add_txt: _aiJeAdd(it) ? 'A' : '', pozn: '', farba: '', cas_od: n.casOd || '', cas_do: n.casDo || '',
+                     region: ((it.region || '').trim() || detectOkres(it.adresa || '') || '').toUpperCase(), fiktiv: false };
+        MOCK_OBJ.push(ph); fantomy.push({ ph, uid: it.mail_uid, technik: n.technik, plan: n.plan });
+      }
+      mapa.set(it.mail_uid, n);
     });
-  });
-  _v2Mapa = null; renderMwfList(); updateMwfBadge();
-  toast('🎬 Pridané 3 demo objednávky – Ema ich môže navolať (🤖)');
-}
-async function v2DemoZmaz(){
-  if (_v2Ema){ toast('Najprv ukonči hovor'); return; }
-  let r;
-  try { r = await api('POST', '/api/v2/demo/zmaz', {}); }
-  catch (e){ toast('⚠ Demo sa nepodarilo zmazať: ' + e.message); return; }
-  for (let i = mwfQueue.length - 1; i >= 0; i--) if (_v2JeDemo(mwfQueue[i])) mwfQueue.splice(i, 1);
-  for (let i = MOCK_OBJ.length - 1; i >= 0; i--) if (String(MOCK_OBJ[i].id_obj || '').toUpperCase().startsWith(_V2_DEMO_PREFIX)) MOCK_OBJ.splice(i, 1);
-  [..._v2Kontakt.keys()].forEach(k => { if (k.startsWith(_V2_DEMO_PREFIX)) _v2Kontakt.delete(k); });
-  _v2Mapa = null; renderMwfList(); updateMwfBadge();
-  try { if (typeof afterEditRefresh === 'function') afterEditRefresh(); } catch (_) {}
-  try { v2MwfPocet(); } catch (_) {}
-  const z = (r && r.zmazane) || {};
-  toast(`🧹 Demo zmazané (objednávky: ${z.objednavky ?? '?'}, Prepis do MWF: ${z.v2_mwf_prepis ?? '?'})`);
-}
-// demo mail neexistuje → neoznačuj ho na serveri ako prečítaný
-const _v2ApiOrig = api;
-api = function(method, path, body){
-  if (path === '/api/imap/mark-read' && body && String(body.mail_uid || '').startsWith('demo-')) return Promise.resolve({ ok: true });
-  return _v2ApiOrig.apply(this, arguments);
-};
-// načítanie mailov z IMAP by demo riadky vyhodilo (nie sú na serveri) → vráť ich späť
-const _v2MwfLoadOrig = _mwfLoadImpl;
-_mwfLoadImpl = async function(){
-  const demo = mwfQueue.filter(_v2JeDemo);
-  try { return await _v2MwfLoadOrig.apply(this, arguments); }
-  finally {
-    demo.forEach(it => { if (!mwfQueue.includes(it) && !MOCK_OBJ.some(o => String(o.id_obj || '').toUpperCase() === it.id_objednavky)) mwfQueue.unshift(it); });
-    if (demo.length){ renderMwfList(); updateMwfBadge(); }
+  } finally {
+    for (const f of fantomy){ const i = MOCK_OBJ.lastIndexOf(f.ph); if (i >= 0) MOCK_OBJ.splice(i, 1); }
   }
-};
+  _aiFantomy = fantomy.map(f => ({ uid: f.uid, technik: f.technik, plan: f.plan }));
+  _aiMapa = mapa; _aiMapaP = podpis;
+  return mapa;
+}
+function aiNavrh(it){ return aiNavrhy().get(it.mail_uid) || null; }
 
-// ── Ovládanie vo fronte ───────────────────────────────────────
-const _v2OvlDemoOrig = v2FrontaOvladanie;
-v2FrontaOvladanie = function(){
-  _v2OvlDemoOrig.apply(this, arguments);
-  const el = document.getElementById('v2-fronta-ctrl'); if (!el || el.style.display === 'none' || !_v2MaFrontu()) return;
-  const demo = mwfQueue.filter(_v2JeDemo);
-  const naVolanie = demo.filter(it => { const n = v2AiNahlad(it); return n && n.stav === 'call'; });
-  const box = document.createElement('span'); box.className = 'v2-demo-ctrl';
-  box.innerHTML = `<button type="button" class="btn btn-xs v2-demo-btn" id="v2-demo-add" title="Pridá do fronty 3 vymyslené objednávky na ukážku AI volania">🎬 Demo AI</button>`
-    + (naVolanie.length ? `<button type="button" class="btn btn-xs v2-ema-btn" id="v2-ema-all" ${_v2Ema ? 'disabled' : ''}>🤖 Navolať AI (${naVolanie.length})</button>` : '')
-    + (demo.length || MOCK_OBJ.some(o => String(o.id_obj || '').toUpperCase().startsWith(_V2_DEMO_PREFIX))
-        ? `<button type="button" class="btn btn-xs" id="v2-demo-del" title="Zmaže všetky DEMO-… objednávky, kontakty a Prepis do MWF">🧹 Zmazať demo</button>` : '');
-  el.appendChild(box);
-  box.querySelector('#v2-demo-add').onclick = v2DemoPridaj;
-  const all = box.querySelector('#v2-ema-all');
-  if (all) all.onclick = () => { _v2EmaRad = naVolanie.map(it => it.mail_uid); v2EmaDalsi(); };
-  const del = box.querySelector('#v2-demo-del');
-  if (del) del.onclick = () => {
-    if (!del.dataset.potvrd){ del.dataset.potvrd = '1'; del.textContent = 'Naozaj zmazať demo? Klikni znova'; setTimeout(() => { if (document.body.contains(del)) v2FrontaOvladanie(); }, 4000); return; }
-    v2DemoZmaz();
+// ── Prepínač režimu ───────────────────────────────────────────
+function aiOtvor(){
+  if (!_aiSmie()) return;
+  if (!_aiRezimBalicky()){ try { PoruchyModul.prepni('balicky'); } catch (_) {} }
+  _aiOn = true; try { localStorage.setItem('v2_rezim', 'ai'); } catch (_) {}
+  document.body.classList.add('v2ai-on');
+  aiKostra(); aiRender(true);
+  try { v2KontaktNacitaj(true); } catch (_) {}
+  try { v2MwfPocet(); } catch (_) {}
+}
+function aiZavri(){
+  if (_v2Ema){ toast('Najprv ukonči hovor'); return; }
+  _aiOn = false; _aiRadBezi = false; try { localStorage.setItem('v2_rezim', 'klasik'); } catch (_) {}
+  document.body.classList.remove('v2ai-on');
+  const el = document.getElementById('v2ai'); if (el) el.style.display = 'none';
+  try { subSwitch('auto'); renderMwfList(); updateMwfBadge(); } catch (_) {}
+}
+// Tlačidlo „🤖 AI režim“ v klasickom režime (vedľa záložiek Automatický / Manuálny zápis)
+function aiTlacidloKlasik(){
+  const tabs = document.querySelector('#page0 .sub-tabs'); if (!tabs) return;
+  let b = document.getElementById('v2ai-btn');
+  if (!_aiSmie()){ if (b) b.remove(); return; }
+  if (b) return;
+  b = document.createElement('div'); b.id = 'v2ai-btn'; b.className = 'sub-tab v2ai-btn'; b.textContent = '🤖 AI režim';
+  b.title = 'Dispečing 2.0 – zásobník s návrhmi AI a volaním asistentkou';
+  b.onclick = aiOtvor; tabs.appendChild(b);
+}
+// Po načítaní mailov / zmene fronty prekresli AI režim
+const _aiRenderMwfOrig = renderMwfList;
+renderMwfList = function(){
+  const r = _aiRenderMwfOrig.apply(this, arguments);
+  try { aiTlacidloKlasik(); } catch (_) {}
+  if (_aiOn) aiRender();
+  return r;
+};
+const _aiUpdBadgeOrig = updateMwfBadge;
+updateMwfBadge = function(){ const r = _aiUpdBadgeOrig.apply(this, arguments); if (_aiOn) aiRender(); return r; };
+// Prepnutie na Poruchy zavrie AI režim (týka sa len balíčkov)
+setInterval(() => { if (_aiOn && !_aiRezimBalicky()) aiZavri(); }, 1500);
+// Po prihlásení: obnov posledný režim
+const _aiInitOrig = initApp;
+initApp = function(){
+  const r = _aiInitOrig.apply(this, arguments);
+  setTimeout(() => { try { aiTlacidloKlasik(); if (localStorage.getItem('v2_rezim') === 'ai' && _aiSmie()) aiOtvor(); } catch (_) {} }, 400);
+  return r;
+};
+// Odhlásenie: zavri
+if (typeof doLogout === 'function'){ const _aiOut = doLogout; doLogout = function(){ _aiOn = false; document.body.classList.remove('v2ai-on'); const el = document.getElementById('v2ai'); if (el) el.style.display = 'none'; return _aiOut.apply(this, arguments); }; }
+
+// ── Obrazovka ─────────────────────────────────────────────────
+function aiKostra(){
+  let el = document.getElementById('v2ai');
+  if (!el){
+    el = document.createElement('div'); el.id = 'v2ai'; el.className = 'v2ai';
+    el.innerHTML = `<header class="v2ai-h">
+        <b class="v2ai-logo">DISPEČING 2.0</b><span class="v2ai-st" id="v2ai-st"></span>
+        <span class="v2ai-rez"><span>Režim:</span><span class="v2ai-seg">
+          <button type="button" id="v2ai-klasik" title="Pôvodný spôsob: Automatický zápis (MWF) a Manuálny zápis">📧 Klasický (automatický / manuálny zápis)</button>
+          <button type="button" class="act" aria-pressed="true">🤖 AI režim</button></span></span>
+        <span class="v2ai-user" id="v2ai-user"></span>
+      </header>
+      <div class="v2ai-bar">
+        <button type="button" class="btn btn-sm" id="v2ai-load">↻ Načítať maily</button>
+        <span class="adr-m" id="v2ai-info"></span>
+        <span class="v2ai-bar-r">
+          <button type="button" class="btn btn-sm v2ai-fial" id="v2ai-rad"></button>
+          <button type="button" class="btn btn-sm" id="v2ai-mwf">📋 Prepis do MWF <b id="v2ai-mwf-n"></b></button>
+        </span>
+      </div>
+      <main class="v2ai-main">
+        <section class="v2ai-l" id="v2ai-l" aria-label="Zásobník objednávok"></section>
+        <aside class="v2ai-r"><div id="v2ai-kap"></div><div id="v2ai-ema"></div></aside>
+      </main>`;
+    document.body.appendChild(el);
+    el.querySelector('#v2ai-klasik').onclick = aiZavri;
+    el.querySelector('#v2ai-load').onclick = () => { try { mwfLoad(); } catch (e) { toast('⚠ ' + e.message); } };
+    el.querySelector('#v2ai-mwf').onclick = () => v2MwfOtvor();
+    el.querySelector('#v2ai-rad').onclick = () => _aiRadBezi ? aiZastavRad() : aiSpustiRad();
+    el.addEventListener('click', aiKlik);
+    el.addEventListener('change', aiZmena);
+  }
+  el.style.display = 'flex';
+  const st = { zilina: 'ŽILINA', bratislava: 'BRATISLAVA', trencin: 'TRENČÍN' };
+  el.querySelector('#v2ai-st').textContent = 'SUPTEL ' + (st[(currentUser || {}).stredisko] || '') + ' · balíčky';
+  el.querySelector('#v2ai-user').textContent = currentUser ? `${currentUser.meno} · ${currentUser.rola}` : '';
+}
+function _aiPisem(){ const a = document.activeElement; return !!(a && a.closest && a.closest('#v2ai-l, #v2ai-kap') && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); }
+function aiRender(hned){
+  if (!_aiOn) return;
+  clearTimeout(_aiRenderT);
+  const f = () => { if (!_aiOn) return; if (_aiPisem()){ _aiRenderT = setTimeout(f, 1000); return; } try { aiKreslit(); } catch (e) { console.error('[V2 AI]', e); } };
+  if (hned) f(); else _aiRenderT = setTimeout(f, 120);
+}
+function aiKreslit(){
+  aiKostra();
+  const pol = aiZorad(aiPolozky()); const mapa = aiNavrhy();
+  try { v2AdrPrefetch(pol); } catch (_) {}
+  const kat = { nove: [], vratene: [], rad: [], vola: [] };
+  pol.forEach(it => kat[aiKat(it)].push(it));
+  // hlavička
+  const radN = kat.rad.length;
+  const rb = document.getElementById('v2ai-rad');
+  rb.textContent = _aiRadBezi ? '⏹ Zastaviť po tomto hovore' : `▶ Spustiť volania (${radN} v rade)`;
+  rb.disabled = !_aiRadBezi && (!radN || !!_v2Ema);
+  const mn = document.getElementById('v2ai-mwf-n'); const mwfN = (typeof _v2MwfData !== 'undefined' && _v2MwfData) ? _v2MwfData.length : 0;
+  mn.textContent = mwfN ? mwfN : ''; mn.className = mwfN ? 'v2ai-cnt' : '';
+  document.getElementById('v2ai-info').textContent = `${pol.length} objednávok v zásobníku` + (mwfQueue.length - pol.length > 0 ? ` · ${mwfQueue.length - pol.length} ostatných mailov (poruchy, duplikáty…) je v klasickom režime` : '');
+  // ľavá časť
+  const L = document.getElementById('v2ai-l');
+  if (_aiDetUid && pol.some(it => it.mail_uid === _aiDetUid)) L.innerHTML = aiDetailHtml(pol.find(it => it.mail_uid === _aiDetUid), mapa);
+  else { _aiDetUid = null; L.innerHTML = aiZoznamHtml(kat, mapa); }
+  // kapacita
+  const hl = _aiDetUid ? mapa.get(_aiDetUid) : null;
+  document.getElementById('v2ai-kap').innerHTML = aiKapHtml(hl && hl.technik ? hl : null);
+  if (_aiDetUid) aiHovoryNacitaj(_aiDetUid);
+}
+
+const _AI_CHIPS = [['nove', 'Na spracovanie'], ['vratene', 'Vrátené od AI'], ['rad', 'V rade na volanie'], ['vola', 'Volá sa']];
+function aiZoznamHtml(kat, mapa){
+  if (!kat[_aiFilter]) _aiFilter = 'nove';
+  const chips = _AI_CHIPS.map(([k, t]) => `<button type="button" class="v2ai-chip${_aiFilter === k ? ' act' : ''}${k === 'vratene' && kat[k].length ? ' v2ai-chip-or' : ''}" data-ai-filter="${k}">${t} ${kat[k].length}</button>`).join('');
+  const zoz = kat[_aiFilter];
+  let h = `<div class="v2ai-lh"><h1>Zásobník objednávok</h1>${chips}</div>
+    <p class="v2ai-pozn">Poradie: najprv aktivačné (podľa LT, najbližší hore), potom ostatné podľa dátumu prijatia.</p>`;
+  if (!zoz.length) return h + `<div class="v2ai-prazdne">${{ nove: '✓ Nič na spracovanie.', vratene: 'Žiadne vrátené objednávky.', rad: 'Rad na volanie je prázdny.', vola: 'Práve sa nevolá.' }[_aiFilter]}</div>`;
+  const add = zoz.filter(_aiJeAdd), ost = zoz.filter(it => !_aiJeAdd(it));
+  const sep = t => `<div class="v2ai-sep"><span>${t}</span></div>`;
+  if (add.length) h += sep(`Aktivačné · ${add.length} · podľa LT`) + add.map(it => aiKartaHtml(it, mapa.get(it.mail_uid) || {})).join('');
+  if (ost.length) h += sep(`Neaktivačné · ${ost.length} · podľa dátumu prijatia`) + ost.map(it => aiKartaHtml(it, mapa.get(it.mail_uid) || {})).join('');
+  return h;
+}
+function _aiHlavickaKarty(it, klik){
+  const id = _v2esc(String(it.id_objednavky).toUpperCase());
+  return `<div class="v2ai-kh">
+      ${klik ? `<button type="button" class="v2ai-id" data-ai-akcia="detail" data-uid="${_v2esc(it.mail_uid)}" title="Otvoriť detail">${id}</button>` : `<b class="v2ai-id">${id}</b>`}
+      ${_aiJeAdd(it) ? '<span class="v2ai-tag v2ai-tag-add">AKTIVAČNÁ</span>' : ''}
+      <span>${_v2esc(aiSluzba(it.typ))}${it.typ || it.balik ? ' · ' + _v2esc([it.typ, it.balik].filter(Boolean).join(' / ')) : ''}</span>
+      <span class="adr-m">${_v2esc(it.adresa || '')}</span>
+      <span class="v2ai-lt">prijatá ${fmtD(it.datum_prijatia) || '?'} · LT ${fmtD(it.lt) || '?'}</span>
+    </div>`;
+}
+function _aiTechOptions(it, n){
+  const okres = ((it.region || '').trim() || detectOkres(it.adresa || '') || '').toUpperCase();
+  let kval = [];
+  try { kval = aiKvalifikovaniTechnici(it.typ, it.balik, n.plan || T, okres) || []; } catch (_) {}
+  const vsetci = [...new Set([...(TECHNICI || [])])].sort((a, b) => a.localeCompare(b, 'sk'));
+  const ost = vsetci.filter(t => !kval.includes(t));
+  const opt = t => `<option${t === n.technik ? ' selected' : ''}>${_v2esc(t)}</option>`;
+  return (n.technik && !vsetci.includes(n.technik) ? opt(n.technik) : '')
+    + (kval.length ? `<optgroup label="Vhodní (skills, okres)">${kval.sort((a, b) => a.localeCompare(b, 'sk')).map(opt).join('')}</optgroup><optgroup label="Ostatní">${ost.map(opt).join('')}</optgroup>` : vsetci.map(opt).join(''));
+}
+function _aiNavrhBlok(it, n){
+  const uid = _v2esc(it.mail_uid);
+  if (!it.typ || !it.balik){
+    return `<div class="v2ai-nb v2ai-nb-warn"><b>⚠ Typ alebo balík sa z mailu nepodarilo prečítať</b>
+      <label><span class="lbl">Typ</span><input class="fld" list="dl-typ" data-ai-pole="typ" data-uid="${uid}" value="${_v2esc(it.typ || '')}" style="width:80px"></label>
+      <label><span class="lbl">Balík</span><input class="fld" list="dl-balik" data-ai-pole="balik" data-uid="${uid}" value="${_v2esc(it.balik || '')}" style="width:80px"></label>
+      <span class="adr-m">AI navrhne termín a technika hneď po doplnení.</span></div>`;
+  }
+  if (!n.technik || !n.plan) return `<div class="v2ai-nb v2ai-nb-warn"><b>⚠ ${_v2esc(n.txt || 'AI bez návrhu')}</b>
+      <label><span class="lbl">Technik</span><select class="fld" data-ai-pole="technik" data-uid="${uid}"><option value="">– vyber –</option>${_aiTechOptions(it, n)}</select></label>
+      <label><span class="lbl">Termín</span><input type="date" class="fld" data-ai-pole="plan" data-uid="${uid}"></label></div>`;
+  const casy = _aiCasy().map(c => `<option value="${c}"${c === n.casOd ? ' selected' : ''}>${c}–${addTwoHours(c)}</option>`).join('');
+  const varov = [];
+  if (n.dov) varov.push('technik má v ten deň dovolenku');
+  if (n.poLt) varov.push('termín je po LT');
+  if (!n.upravene && n.stav === 'warn' && n.pricina) varov.push(n.pricina);
+  const adr = (n.adr || {}).stav === 'nacitava' ? '<span class="adr-m">📍 kontrolujem adresu…</span>'
+    : (n.priznaky || []).length ? `<span class="v2ai-pozor" data-v2-adrdet="${uid}" title="Zobraziť, čo sa na adrese robilo">📍 ${n.priznaky.map(_v2esc).join(' · ')}</span>`
+    : (n.zrInfo && n.zrInfo.stav === 'preferovany') ? `<span class="v2ai-ok">📍 zriaďovateľ ${_v2esc(n.zrInfo.meno)}</span>`
+    : '<span class="v2ai-ok">✓ adresa bez histórie</span>';
+  return `<div class="v2ai-nb"><span class="v2ai-nb-t">${n.upravene ? '✎ Upravené' : '🤖 Návrh AI'}</span>
+      <label><span class="lbl">Technik</span><select class="fld" data-ai-pole="technik" data-uid="${uid}">${_aiTechOptions(it, n)}</select></label>
+      <label><span class="lbl">Termín</span><input type="date" class="fld" data-ai-pole="plan" data-uid="${uid}" value="${_v2esc(n.plan)}"></label>
+      <label><span class="lbl">Čas</span><select class="fld" data-ai-pole="cas" data-uid="${uid}"><option value="">—</option>${casy}</select></label>
+      ${n.upravene ? `<button type="button" class="v2ai-link" data-ai-akcia="reset" data-uid="${uid}">späť na návrh AI</button>` : ''}
+      ${adr}</div>` + (varov.length ? `<div class="v2ai-varov">⚠ ${varov.map(_v2esc).join(' · ')}</div>` : '');
+}
+function _aiVratenieBlok(it, k, uid){
+  if (!k) return '';
+  const ned = k.nedviha || 0;
+  const txt = k.stav === 'nedviha' ? `<b>↩ Nedvíha</b> <span class="v2ai-tag ${ned >= V2_AI_NEDVIHA_STORNO ? 'v2ai-tag-red' : 'v2ai-tag-or'}">${ned} / ${V2_AI_NEDVIHA_STORNO} neprijaté</span> <span class="adr-m">posledný pokus ${_v2esc(_v2ts(k.posledny_pokus))}</span>`
+    : `<b>↩ Vrátené ${k.zdroj === 'ai' ? 'od AI' : ''}:</b> ${_v2esc(String(k.poznamka || '').replace(/^AI Ema(: | – )?/, '') || 'bez dohody')}`;
+  return `<div class="v2ai-vrat">${txt}<button type="button" class="v2ai-link" data-ai-akcia="detail" data-uid="${uid}">Prepis hovoru ›</button></div>`;
+}
+function aiKartaHtml(it, n){
+  const uid = _v2esc(it.mail_uid), kat = aiKat(it), k = v2Kontakt(it.id_objednavky);
+  const ma = !!(n.technik && n.plan && it.typ && it.balik);
+  const chyba = _aiChyba.get(it.mail_uid);
+  const tzp = n.tzp ? `<span class="v2ai-tag v2ai-tag-ok">termín z predaja ${fmtD(it.termin_d)}${it.cas_od ? ' ' + _v2esc(it.cas_od) : ''}</span>` : '';
+  if (kat === 'rad'){
+    return `<article class="v2ai-k v2ai-k-rad">${_aiHlavickaKarty(it, true)}
+      <div class="v2ai-radr"><span>📞 Ema ponúkne: <b>${_v2esc(n.technik || '')}</b> · ${fmtD(n.plan)}${n.casOd ? ' ' + _v2esc(n.casOd) : ''}</span>
+      <button type="button" class="btn btn-xs" data-ai-akcia="spat" data-uid="${uid}">Späť do zásobníka</button></div></article>`;
+  }
+  if (kat === 'vola'){
+    return `<article class="v2ai-k v2ai-k-vola">${_aiHlavickaKarty(it, false)}<div class="v2ai-radr"><b class="v2-ema-live">🔴 Ema práve volá…</b></div></article>`;
+  }
+  const btn = [];
+  if (ma && !n.tzp) btn.push(`<button type="button" class="btn btn-sm v2ai-fial" data-ai-akcia="volat" data-uid="${uid}">📞 ${kat === 'vratene' ? 'Znova AI' : 'Na volanie AI'}</button>`);
+  if (kat === 'vratene' && it.telefon) btn.push(`<button type="button" class="btn btn-sm" data-ai-akcia="sama" data-uid="${uid}">☎ Zavolám sama</button>`);
+  if (ma) btn.push(`<button type="button" class="btn btn-sm btn-green" data-ai-akcia="zapisat" data-uid="${uid}">✓ Zapísať bez volania</button>`);
+  if (kat === 'vratene' && k && (k.nedviha || 0) >= V2_AI_NEDVIHA_STORNO) btn.push(`<button type="button" class="btn btn-sm btn-red v2ai-vpravo" data-ai-akcia="storno" data-uid="${uid}">Vrátiť do ST (storno)</button>`);
+  else btn.push(`<button type="button" class="btn btn-sm v2ai-vpravo v2ai-vymaz" data-ai-akcia="vymazat" data-uid="${uid}" title="Vymazať z zásobníka (mail sa označí ako prečítaný)">Vymazať</button>`);
+  return `<article class="v2ai-k${kat === 'vratene' ? ' v2ai-k-vrat' : ''}${!it.typ || !it.balik ? ' v2ai-k-warn' : ''}">
+      ${_aiHlavickaKarty(it, true).replace('</div>', tzp + '</div>')}
+      ${kat === 'vratene' ? _aiVratenieBlok(it, k, uid) : ''}
+      ${_aiNavrhBlok(it, n)}
+      ${chyba ? `<div class="v2ai-varov v2ai-chyba">⚠ ${_v2esc(chyba)}</div>` : ''}
+      <div class="v2ai-kb">${btn.join('')}</div></article>`;
+}
+
+// ── Detail objednávky (vrátená / rozkliknutá) ─────────────────
+function aiDetailHtml(it, mapa){
+  const n = mapa.get(it.mail_uid) || {}, k = v2Kontakt(it.id_objednavky), uid = _v2esc(it.mail_uid);
+  const kv = (l, v) => `<div class="v2ai-kv"><span class="lbl">${l}</span>${v}</div>`;
+  return `<div class="v2ai-lh"><h1>${_v2esc(String(it.id_objednavky).toUpperCase())}</h1>
+      ${_aiJeAdd(it) ? '<span class="v2ai-tag v2ai-tag-add">AKTIVAČNÁ</span>' : ''}
+      <button type="button" class="v2ai-link v2ai-vpravo" data-ai-akcia="spatzoznam">‹ Späť do zásobníka</button></div>
+    <article class="v2ai-k">
+      ${aiKat(it) === 'vratene' ? _aiVratenieBlok(it, k, uid).replace(/<button[^>]*>Prepis hovoru ›<\/button>/, '') : ''}
+      <div class="v2ai-grid">
+        ${kv('Služba', _v2esc(aiSluzba(it.typ)) + ' · ' + _v2esc([it.typ, it.balik].filter(Boolean).join(' / ')))}
+        ${kv('Adresa', _v2esc(it.adresa || ''))}
+        ${kv('Prijatá / LT', `${fmtD(it.datum_prijatia) || '?'} / ${fmtD(it.lt) || '?'}`)}
+        ${kv('Telefón', it.telefon ? _v2esc(it.telefon) : '<span class="adr-m">–</span>')}
+        ${kv('Pokusy', k ? `${k.pokusy || 0} hovor(y) · nedvíha ${k.nedviha || 0}×` : 'zatiaľ nevolané')}
+        ${kv('Zákazník', _v2esc(it.meno || ''))}
+      </div>
+      ${_aiNavrhBlok(it, n)}
+      ${_aiChyba.get(it.mail_uid) ? `<div class="v2ai-varov v2ai-chyba">⚠ ${_v2esc(_aiChyba.get(it.mail_uid))}</div>` : ''}
+      <div class="v2ai-kb">${aiKartaHtml(it, n).match(/<div class="v2ai-kb">([\s\S]*)<\/div><\/article>$/)?.[1] || ''}</div>
+    </article>
+    <section class="v2ai-k" aria-label="Hovory"><h2>Hovory asistentky</h2><div id="v2ai-hovory" data-uid="${uid}"><div class="adr-m">Načítavam…</div></div></section>`;
+}
+const _aiHovory = new Map();   // id -> {t, rows}
+async function aiHovoryNacitaj(uid){
+  const it = mwfQueue.find(x => x.mail_uid === uid); if (!it) return;
+  const id = String(it.id_objednavky).toUpperCase();
+  const c = _aiHovory.get(id);
+  const kresli = rows => {
+    const el = document.getElementById('v2ai-hovory'); if (!el || el.dataset.uid !== uid) return;
+    if (!rows.length){ el.innerHTML = '<div class="adr-m">Asistentka zatiaľ nevolala.</div>'; return; }
+    el.innerHTML = rows.map(h => `<div class="v2ai-hov">
+        <div class="v2ai-hov-h"><b>${_v2esc(_v2ts(h.zaciatok))}</b> · ${_v2esc({ dohodnute: '✓ dohodnuté', nedviha: '✗ nedvíha', inokedy: '↩ bez dohody' }[h.vysledok] || h.vysledok || '')}${h.trvanie_s ? ` · ${Math.floor(h.trvanie_s / 60)}:${_v2Dva(h.trvanie_s % 60)}` : ''}</div>
+        ${h.zhrnutie ? `<div class="v2ai-zhrn"><b>Zhrnutie:</b> ${_v2esc(h.zhrnutie)}</div>` : ''}
+        <div class="v2ai-prepis">${(h.prepis || []).map(r => `<div class="v2-ema-r v2-ema-${_v2esc(r.kto)}">${r.kto === 'ema' ? '<b>Ema:</b> ' : r.kto === 'zak' ? '<b>Zákazník:</b> ' : ''}${_v2esc(r.txt)}</div>`).join('')}</div>
+      </div>`).join('');
   };
-};
-const _v2DoplnDemoOrig = v2FrontaDoplnRiadky;
-v2FrontaDoplnRiadky = function(){
-  _v2DoplnDemoOrig.apply(this, arguments);
-  const list = document.getElementById('mwf-list'); if (!list) return;
-  list.querySelectorAll('.mwf-item').forEach(row => {
-    const btn = row.querySelector('button[onclick^="mwfZapis("]'); if (!btn) return;
-    const it = mwfQueue[parseInt(btn.getAttribute('onclick').replace(/\D+/g, ''), 10)];
-    if (!_v2JeDemo(it)) return;
-    row.classList.add('v2-demo-row');
-    const tel = row.querySelector('.v2-tel'); if (tel) tel.remove();             // demo sa nevolá cez ústredňu
-    const n = v2AiNahlad(it);
-    if (_v2Ema && _v2Ema.uid === it.mail_uid){ btn.insertAdjacentHTML('beforebegin', '<span class="v2-ema-live">🔴 Ema volá…</span>'); return; }
-    if (n && n.stav === 'call'){
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'btn btn-xs v2-ema-btn'; b.textContent = '🤖'; b.title = 'Nech zavolá AI agent Ema';
-      b.disabled = !!_v2Ema;
-      b.onclick = () => { _v2EmaRad = []; v2EmaZavolaj(it.mail_uid); };
-      btn.before(b);
-    }
+  if (c && Date.now() - c.t < 20000){ kresli(c.rows); return; }
+  try { const rows = await api('GET', '/api/v2/hovor?id_obj=' + encodeURIComponent(id)); _aiHovory.set(id, { t: Date.now(), rows: rows || [] }); kresli(rows || []); }
+  catch (e){ const el = document.getElementById('v2ai-hovory'); if (el) el.innerHTML = `<div class="adr-m">⚠ Hovory sa nepodarilo načítať: ${_v2esc(e.message)}</div>`; }
+}
+
+// ── Kapacita technikov (s nezapísanými návrhmi) ───────────────
+function aiKapHtml(hl){
+  if (!_aiKapOd) _aiKapOd = T;
+  if (!_aiKapDo){ const d = _aiPracDni(_aiKapOd, 8); _aiKapDo = d[d.length - 1]; }
+  const dni = []; for (const d = iso2date(_aiKapOd); date2iso(d) <= _aiKapDo && dni.length < 31; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && d.getDay() !== 6) dni.push(date2iso(d));
+  const grid = {}, fant = {};
+  MOCK_OBJ.forEach(o => { if (!o.plan || o.real || !o.zdroj || o.farba === 'zlta' || o.plan < _aiKapOd || o.plan > _aiKapDo) return; ((grid[o.zdroj] = grid[o.zdroj] || {})[o.plan] = (grid[o.zdroj][o.plan] || 0) + 1); });
+  _aiFantomy.forEach(f => { if (f.plan < _aiKapOd || f.plan > _aiKapDo) return; ((fant[f.technik] = fant[f.technik] || {})[f.plan] = (fant[f.technik][f.plan] || 0) + 1); });
+  const vsetci = new Set([...(TECHNICI || []), ...Object.keys(grid), ...Object.keys(fant)]);
+  const techs = [...vsetci].filter(t => !(typeof KAP_SKRYTI !== 'undefined' && KAP_SKRYTI.has(t)) || grid[t] || fant[t]).sort((a, b) => a.localeCompare(b, 'sk'));
+  let h = `<div class="v2ai-kap"><div class="v2ai-kap-h"><h2>Kapacita technikov</h2>
+      <label>od <input type="date" class="fld" data-ai-kap="od" value="${_aiKapOd}"></label>
+      <label>do <input type="date" class="fld" data-ai-kap="do" value="${_aiKapDo}"></label></div>
+    <div class="v2ai-kap-s"><table class="v2ai-kt"><thead><tr><th class="v2ai-kt-t">Technik</th>`;
+  dni.forEach(d => { const dt = iso2date(d); h += `<th class="${isVikendSviatok(d) ? 'v2ai-kt-sv' : ''}">${_V2_DEN_K[dt.getDay()]} ${dt.getDate()}.${dt.getMonth() + 1}.</th>`; });
+  h += '</tr></thead><tbody>';
+  techs.forEach(t => {
+    const tim = getTimVelkost(t);
+    h += `<tr><td class="v2ai-kt-t">${_v2esc(t)}${tim > 1 ? ` <span class="v2ai-tim">×${tim}</span>` : ''}</td>`;
+    dni.forEach(d => {
+      const hlc = hl && hl.technik === t && hl.plan === d ? ' v2ai-kt-hl' : '';
+      if (isVikendSviatok(d)){ h += `<td class="v2ai-kt-sv${hlc}">sviatok</td>`; return; }
+      if (isTechnikNaDovolenke(t, d)){ h += `<td class="v2ai-kt-dov${hlc}">${nepTyp(t, d) === 'PN' ? 'PN' : 'dovolenka'}</td>`; return; }
+      const v = (grid[t] || {})[d] || 0, f = (fant[t] || {})[d] || 0;
+      let p = 0; try { p = porZoznamPreDen(t, d).length; } catch (_) {}
+      const pol = typeof nepPolden === 'function' ? nepPolden(t, d) : '';
+      const kk = pol ? 0.5 : 1, zat = v + f + PORUCHA_VAHA * p;
+      const cls = zat === 0 ? '' : zat <= 4 * tim * kk ? 'v2ai-kt-z' : zat <= 9 * tim * kk ? 'v2ai-kt-o' : 'v2ai-kt-c';
+      h += `<td class="${cls}${f ? ' v2ai-kt-f' : ''}${hlc}" title="${v} zapísaných${f ? `, ${f} návrh(y) zo zásobníka` : ''}${p ? `, ${p} porúch` : ''}${pol ? ', ½ dňa voľno' : ''}">${v || (f ? '' : '—')}${f ? `<b class="v2ai-plus">+${f}</b>` : ''}${p ? `<span class="v2ai-por"> +🔧${p}</span>` : ''}${pol ? ' ½' : ''}</td>`;
+    });
+    h += '</tr>';
   });
+  h += `</tbody></table></div><p class="v2ai-pozn"><b class="v2ai-plus">+2</b> = nezapísané návrhy zo zásobníka a z radu na volanie · farby ako v klasickej kapacite (zelená / oranžová / červená podľa veľkosti tímu)${hl ? ' · <span class="v2ai-kt-hl v2ai-leg">&nbsp;&nbsp;&nbsp;</span> = navrhnutý technik a deň' : ''}</p></div>`;
+  return h;
+}
+
+// ── Udalosti ─────────────────────────────────────────────────
+function aiKlik(ev){
+  const f = ev.target.closest('[data-ai-filter]'); if (f){ _aiFilter = f.dataset.aiFilter; aiRender(true); return; }
+  const b = ev.target.closest('[data-ai-akcia]'); if (!b) return;
+  const a = b.dataset.aiAkcia, uid = b.dataset.uid;
+  if (a === 'detail'){ _aiDetUid = uid; aiRender(true); document.getElementById('v2ai-l').scrollTop = 0; return; }
+  if (a === 'spatzoznam'){ _aiDetUid = null; aiRender(true); return; }
+  if (a === 'reset'){ _aiOver.delete(uid); _aiMapa = null; aiRender(true); return; }
+  if (a === 'vymazat'){
+    if (!b.dataset.potvrd){ b.dataset.potvrd = '1'; b.textContent = 'Naozaj vymazať?'; setTimeout(() => { if (document.body.contains(b)){ delete b.dataset.potvrd; b.textContent = 'Vymazať'; } }, 3500); return; }
+    const idx = mwfQueue.findIndex(x => x.mail_uid === uid); if (idx >= 0) mwfVymaz(idx); _aiDetUid = null; return;
+  }
+  if (a === 'storno'){
+    if (!b.dataset.potvrd){ b.dataset.potvrd = '1'; b.textContent = 'Naozaj stornovať a vrátiť do ST?'; setTimeout(() => { if (document.body.contains(b)){ delete b.dataset.potvrd; b.textContent = 'Vrátiť do ST (storno)'; } }, 4000); return; }
+    aiStorno(uid); return;
+  }
+  if (a === 'volat') return aiNaVolanie(uid, b);
+  if (a === 'zapisat') return aiZapisatBezVolania(uid, b);
+  if (a === 'spat') return aiKontakt(uid, { vysledok: 'zasobnik', poznamka: 'vrátené z radu na volanie (dispečérka)' });
+  if (a === 'sama') return v2Zavolaj(uid);
+}
+function aiZmena(ev){
+  const k = ev.target.closest('[data-ai-kap]');
+  if (k){ if (k.value){ if (k.dataset.aiKap === 'od') _aiKapOd = k.value; else _aiKapDo = k.value; if (_aiKapDo < _aiKapOd) _aiKapDo = _aiKapOd; } k.blur(); aiRender(true); return; }
+  const p = ev.target.closest('[data-ai-pole]'); if (!p) return;
+  const uid = p.dataset.uid, it = mwfQueue.find(x => x.mail_uid === uid); if (!it) return;
+  const pole = p.dataset.aiPole, v = p.value.trim();
+  if (pole === 'typ' || pole === 'balik'){
+    it[pole] = v; _aiMapa = null; _v2Mapa = null;
+    if (it.typ && it.balik){ p.blur(); aiRender(true); }
+    return;
+  }
+  const n = aiNavrh(it) || {};
+  const o = { ...(_aiOver.get(uid) || { technik: n.technik || '', plan: n.plan || '', casOd: n.casOd || '', casDo: n.casDo || '' }) };
+  if (pole === 'technik') o.technik = v;
+  if (pole === 'plan') o.plan = v;
+  if (pole === 'cas'){ o.casOd = v; o.casDo = v ? addTwoHours(v) : ''; }
+  if (pole === 'plan' && v && !(_aiOver.get(uid) || {}).casOd){
+    try { if (o.technik){ const tw = aiTimeWindow(o.technik, v); o.casOd = tw.cas_od || o.casOd; o.casDo = tw.cas_do || o.casDo; } } catch (_) {}
+  }
+  _aiOver.set(uid, o); _aiChyba.delete(uid); _aiMapa = null;
+  p.blur(); aiRender(true);
+}
+
+// ── Akcie ─────────────────────────────────────────────────────
+async function aiKontakt(uid, telo){
+  const it = mwfQueue.find(x => x.mail_uid === uid); if (!it) return null;
+  try {
+    const row = await api('POST', '/api/v2/kontakt', { id_obj: String(it.id_objednavky).toUpperCase(), ...telo });
+    if (row && row.id_obj) _v2Kontakt.set(row.id_obj, row);
+    _aiMapa = null; _v2Mapa = null; aiRender(true);
+    return row;
+  } catch (e){ toast('⚠ ' + e.message); return null; }
+}
+async function aiNaVolanie(uid, b){
+  const it = mwfQueue.find(x => x.mail_uid === uid); const n = it && aiNavrh(it); if (!n || !n.technik || !n.plan) return;
+  if (b) b.disabled = true;
+  const row = await aiKontakt(uid, { vysledok: 'na_volanie', termin: n.plan, cas_od: n.casOd || '', cas_do: n.casDo || '', technik: n.technik, zdroj: 'dispecer',
+                                     poznamka: n.upravene ? 'termín upravila dispečérka' : 'návrh AI' });
+  if (row){ _aiOver.delete(uid); _aiChyba.delete(uid); if (_aiDetUid === uid) _aiDetUid = null; toast('📞 Zaradené do radu na volanie: ' + row.id_obj); aiRender(true); }
+  else if (b) b.disabled = false;
+}
+async function aiZapisatBezVolania(uid, b){
+  const it = mwfQueue.find(x => x.mail_uid === uid); const n = it && aiNavrh(it); if (!n || !n.technik || !n.plan) return;
+  if (b) b.disabled = true;
+  if (!n.tzp){
+    const row = await aiKontakt(uid, { vysledok: 'dohodnute', termin: n.plan, cas_od: n.casOd || '', cas_do: n.casDo || '', technik: n.technik, zdroj: 'dispecer',
+                                       poznamka: 'termín potvrdený bez hovoru (AI režim – dispečérka)' });
+    if (!row){ if (b) b.disabled = false; return; }
+  }
+  await aiZapis(uid, { technik: n.technik, plan: n.plan, casOd: n.casOd, casDo: n.casDo });
+}
+// Zápis objednávky tou istou cestou ako ručný zápis (mwfZapis → formulár → zapisObjednavku): platia všetky kontroly
+async function aiZapis(uid, ciel){
+  const idx = mwfQueue.findIndex(x => x.mail_uid === uid); if (idx < 0) return false;
+  const it = mwfQueue[idx], id = String(it.id_objednavky).toUpperCase();
+  const k = v2Kontakt(id), n = aiNavrh(it) || {};
+  ciel = ciel || { technik: (k && k.technik) || n.technik, plan: (k && k.termin) || n.plan, casOd: (k && k.cas_od) || n.casOd, casDo: (k && k.cas_do) || n.casDo };
+  if (!ciel.technik || !ciel.plan){ _aiChyba.set(uid, 'Chýba technik alebo termín – doplň a zapíš znova.'); aiRender(true); return false; }
+  const hlasky = [], emlOrig = window.otvorEmailVOutlooku, toastOrig = window.toast;
+  window.otvorEmailVOutlooku = () => {};
+  window.toast = function(m){ hlasky.push(String(m)); return toastOrig.apply(this, arguments); };
+  _v2Batch = true;
+  try {
+    mwfZapis(idx);
+    const pl = document.getElementById('n-plan'); if (pl) pl.value = ciel.plan;
+    if (ciel.casOd){ const od = document.getElementById('n-cas-od'); if (od){ od.value = ciel.casOd; onCasOdChange('n'); if (ciel.casDo) casDoNastav('n', ciel.casDo); } }
+    const te = document.getElementById('n-technik'); if (te) te.value = ciel.technik;
+    zapisObjednavku();
+  } catch (e){ hlasky.push(e.message); }
+  finally { window.otvorEmailVOutlooku = emlOrig; window.toast = toastOrig; _v2Batch = false; }
+  const ok = !mwfQueue.includes(it) && MOCK_OBJ.some(o => String(o.id_obj || '').toUpperCase() === id);
+  _aiMapa = null; _v2Mapa = null;
+  if (ok){
+    _aiOver.delete(uid); _aiChyba.delete(uid); if (_aiDetUid === uid) _aiDetUid = null;
+    toastOrig(`✓ Zapísaná ${id}: ${ciel.technik} · ${fmtD(ciel.plan)}${ciel.casOd ? ' ' + ciel.casOd : ''}`);
+    try { setTimeout(v2MwfPocet, 900); } catch (_) {}
+  } else {
+    _aiChyba.set(uid, 'Zápis sa nepodaril' + (hlasky.length ? ': ' + hlasky[hlasky.length - 1].replace(/^⚠\s*/, '') : ' – skontroluj návrh alebo zapíš v klasickom režime (formulár je predvyplnený).'));
+  }
+  aiRender(true);
+  return ok;
+}
+async function aiStorno(uid){
+  const idx = mwfQueue.findIndex(x => x.mail_uid === uid); if (idx < 0) return;
+  const it = mwfQueue[idx], id = String(it.id_objednavky).toUpperCase(), k = v2Kontakt(id);
+  const hlasky = [], emlOrig = window.otvorEmailVOutlooku, toastOrig = window.toast;
+  window.otvorEmailVOutlooku = () => {}; window.toast = function(m){ hlasky.push(String(m)); return toastOrig.apply(this, arguments); };
+  _v2Batch = true;
+  try {
+    mwfZapis(idx);
+    const el = document.querySelector('#n-stav-opts .stav-opt[data-stav="storno"]');
+    if (el && !el.className.includes('active')) stavToggle(el, 'storno');
+    const pz = document.getElementById('n-pozn');
+    if (pz) pz.value = `Vrátené do ST – zákazník ${(k && k.nedviha) || V2_AI_NEDVIHA_STORNO}× nedvíha`;
+    zapisObjednavku();
+  } catch (e){ hlasky.push(e.message); }
+  finally { window.otvorEmailVOutlooku = emlOrig; window.toast = toastOrig; _v2Batch = false; }
+  const ok = !mwfQueue.includes(it) && MOCK_OBJ.some(o => String(o.id_obj || '').toUpperCase() === id);
+  if (ok){ try { v2MwfZaznam(id, 'storno'); } catch (_) {} toastOrig('Vrátené do ST (storno): ' + id); _aiDetUid = null; }
+  else _aiChyba.set(uid, 'Storno sa nepodarilo' + (hlasky.length ? ': ' + hlasky[hlasky.length - 1] : ''));
+  _aiMapa = null; aiRender(true);
+}
+// „Zavolám sama“ cez ústredňu: dohodnuté → v AI režime sa hneď zapíše
+const _aiUlozVyslOrig = v2UlozVysledok;
+v2UlozVysledok = async function(vysledok, x){
+  const id = _v2HovorKontext && _v2HovorKontext.id;
+  const r = await _aiUlozVyslOrig.apply(this, arguments);
+  if (_aiOn && id){
+    const it = mwfQueue.find(q => String(q.id_objednavky || '').toUpperCase() === id);
+    if (it && vysledok === 'dohodnute'){
+      const o = _aiOver.get(it.mail_uid), k = v2Kontakt(id) || {};
+      await aiZapis(it.mail_uid, { technik: (o && o.plan === k.termin && o.technik) || (aiNavrh(it) || {}).technik, plan: k.termin, casOd: k.cas_od, casDo: k.cas_do });
+    } else aiRender(true);
+  }
+  return r;
 };
 
-// ── Hovor ─────────────────────────────────────────────────────
+// ════════════════════════════════════════════════════════════
+// HOVORY ASISTENTKY EMA (ElevenLabs) – vo V2 do prehliadača dispečérky
+// ════════════════════════════════════════════════════════════
+function aiRadPolozky(){ return aiZorad(aiPolozky()).filter(it => aiKat(it) === 'rad'); }
+function aiSpustiRad(){
+  if (_v2Ema) return;
+  if (!V2_EMA_AGENT_ID){ toast('⚠ Chýba Agent ID asistentky (V2_EMA_AGENT_ID)'); return; }
+  if (!aiRadPolozky().length){ toast('Rad na volanie je prázdny'); return; }
+  _aiRadBezi = true; aiDalsiHovor();
+}
+function aiZastavRad(){ _aiRadBezi = false; aiRender(true); toast('⏹ Po tomto hovore sa volanie zastaví'); }
+function aiDalsiHovor(){
+  if (!_aiRadBezi || _v2Ema || !_aiOn) return;
+  const it = aiRadPolozky()[0];
+  if (!it){ _aiRadBezi = false; aiRender(true); toast('✓ Rad na volanie je prázdny'); return; }
+  v2EmaZavolaj(it.mail_uid);
+}
 function _v2EmaSdkNacitaj(){
   if (window.ElevenLabsClient && window.ElevenLabsClient.Conversation) return Promise.resolve(window.ElevenLabsClient);
   if (_v2EmaSdk) return _v2EmaSdk;
@@ -9674,32 +10163,24 @@ function _v2EmaSdkNacitaj(){
   });
   return _v2EmaSdk;
 }
-function v2EmaDalsi(){
-  while (_v2EmaRad.length){
-    const uid = _v2EmaRad.shift();
-    const it = mwfQueue.find(x => x.mail_uid === uid); const n = it && v2AiNahlad(it);
-    if (n && n.stav === 'call'){ v2EmaZavolaj(uid); return; }
-  }
-}
 async function v2EmaZavolaj(uid){
   if (_v2Ema) return;
-  if (!V2_EMA_AGENT_ID){ toast('⚠ Chýba Agent ID (V2_EMA_AGENT_ID)'); return; }
   const it = mwfQueue.find(x => x.mail_uid === uid); if (!it) return;
-  const n = v2AiNahlad(it);
-  if (!n || n.stav !== 'call' || !n.plan){ toast('⚠ Objednávka nemá AI návrh na ponuku'); return; }
+  const k = v2Kontakt(it.id_objednavky), n = aiNavrh(it) || {};
+  const ponuka = { plan: (k && k.termin) || n.plan, casOd: (k && k.cas_od) || n.casOd || '', casDo: (k && k.cas_do) || n.casDo || '', technik: (k && k.technik) || n.technik };
+  if (!ponuka.plan || !ponuka.technik){ toast('⚠ Objednávka nemá termín na ponuku'); _aiRadBezi = false; return; }
   const id = String(it.id_objednavky).toUpperCase();
-  const ponuka = { plan: n.plan, casOd: n.casOd || '', casDo: n.casDo || '' };
-  _v2Ema = { conv: null, uid, id, it, ponuka, ponuknute: new Set([ponuka.plan + ' ' + ponuka.casOd]), vysledok: null, ukoncene: false };
-  v2EmaPanel(); v2EmaRiadok('sys', `Volám: ${id} · ${it.meno} · ${(it._demo && it._demo.ulica) || it.adresa}`);
-  v2EmaRiadok('sys', `Ponuka AI: ${_v2EmaTermin(ponuka.plan, ponuka.casOd)} · LT ${fmtD(it.lt)}`);
-  _v2Mapa = null; renderMwfList();
+  _v2Ema = { conv: null, uid, id, it, ponuka, ponuknute: new Set([ponuka.plan + ' ' + ponuka.casOd]), vysledok: null, zhrnutie: '', ukoncene: false, start: Date.now(), prepis: [] };
+  aiRender(true);
+  v2EmaPanel(); v2EmaRiadok('sys', `Volám: ${id} · ${aiSluzba(it.typ)} · ${it.adresa || ''}`);
+  v2EmaRiadok('sys', `Ponuka: ${_v2EmaTermin(ponuka.plan, ponuka.casOd)} (${ponuka.technik}) · LT ${fmtD(it.lt)}`);
   try {
     const sdk = await _v2EmaSdkNacitaj();
     _v2Ema.conv = await sdk.Conversation.startSession({
       agentId: V2_EMA_AGENT_ID,
-      dynamicVariables: {
-        sluzba: (it._demo && it._demo.sluzba) || [it.typ, it.balik].filter(Boolean).join(' '),
-        adresa: (it._demo && it._demo.ulica) || it.adresa || '',
+      dynamicVariables: {          // len služba a adresa – bez mena a telefónu zákazníka
+        sluzba: aiSluzba(it.typ, true),
+        adresa: it.adresa || '',
         dnes: _v2EmaDatum(T),
         termin: _v2EmaTermin(ponuka.plan, ponuka.casOd),
         lt: _v2EmaDatum(it.lt),
@@ -9716,31 +10197,32 @@ async function v2EmaZavolaj(uid){
     });
   } catch (e){
     v2EmaRiadok('err', '⚠ Hovor sa nepodarilo spustiť: ' + (e.message || e) + ' (povolil si mikrofón?)');
-    _v2EmaRad = []; v2EmaKoniec(true);
+    _aiRadBezi = false; v2EmaKoniec(true);
   }
 }
 function v2EmaUkonci(){ if (_v2Ema && _v2Ema.conv) _v2Ema.conv.endSession().catch(() => v2EmaKoniec()); else v2EmaKoniec(); }
-
+async function _v2EmaKontakt(x, telo){
+  const row = await api('POST', '/api/v2/kontakt', { id_obj: x.id, zdroj: 'ai', ...telo });
+  if (row && row.id_obj) _v2Kontakt.set(row.id_obj, row);
+  _aiMapa = null; _v2Mapa = null;
+  return row;
+}
 // Nástroj 1: zákazník súhlasí s aktuálnou ponukou
 async function v2EmaPotvrd(p){
   const x = _v2Ema; if (!x) return 'Chyba: hovor už neprebieha.';
   const pozn = ['dohodnuté AI agentom Ema', (p.poznamka || '').trim()].filter(Boolean).join(' – ');
-  try {
-    const row = await api('POST', '/api/v2/kontakt', { id_obj: x.id, vysledok: 'dohodnute', termin: x.ponuka.plan,
-      cas_od: x.ponuka.casOd, cas_do: x.ponuka.casDo, poznamka: pozn });
-    if (row && row.id_obj) _v2Kontakt.set(row.id_obj, row);
-  } catch (e){ v2EmaRiadok('err', '⚠ Zápis termínu zlyhal: ' + e.message); return 'Termín sa nepodarilo zapísať. Povedz zákazníkovi, že termín mu ešte potvrdí dispečérka, a rozlúč sa.'; }
-  x.vysledok = 'dohodnute';
+  try { await _v2EmaKontakt(x, { vysledok: 'dohodnute', termin: x.ponuka.plan, cas_od: x.ponuka.casOd, cas_do: x.ponuka.casDo, technik: x.ponuka.technik, poznamka: pozn }); }
+  catch (e){ v2EmaRiadok('err', '⚠ Zápis termínu zlyhal: ' + e.message); return 'Termín sa nepodarilo zapísať. Povedz zákazníkovi, že termín mu ešte potvrdí dispečérka, a rozlúč sa.'; }
+  x.vysledok = 'dohodnute'; x.zhrnutie = `Dohodnuté ${_v2EmaTermin(x.ponuka.plan, x.ponuka.casOd)} (${x.ponuka.technik})${p.poznamka ? '. Poznámka: ' + p.poznamka : ''}`;
   v2EmaRiadok('ok', `✓ Dohodnuté: ${_v2EmaTermin(x.ponuka.plan, x.ponuka.casOd)}${p.poznamka ? ' · ' + p.poznamka : ''}`);
-  _v2Mapa = null; renderMwfList();
   return 'Termín je zapísaný. Zopakuj ho zákazníkovi, povedz, že technik zavolá pred príchodom, rozlúč sa a ukonči hovor.';
 }
-// Nástroj 2: JEDEN náhradný termín ≤ LT podľa obmedzenia zákazníka (AI plánovač + voľné okná technika)
+// Nástroj 2: JEDEN náhradný termín ≤ LT podľa obmedzenia zákazníka
 function v2EmaInyTermin(p){
   const x = _v2Ema; if (!x) return 'Chyba: hovor už neprebieha.';
   const r = _v2EmaNajdi(x.it, p, x.ponuknute);
   if (!r){
-    v2EmaRiadok('sys', `Protinávrh (${p.cast_dna || 'hocikedy'}${p.nie_dni ? ', nie ' + p.nie_dni : ''}): v rámci LT nič`);
+    v2EmaRiadok('sys', `Protinávrh (${p.cast_dna || 'hocikedy'}${p.nie_dni ? ', nie ' + p.nie_dni : ''}${p.najskor ? ', najskôr ' + p.najskor : ''}): v rámci LT nič`);
     return `V rámci lehoty (do ${_v2EmaDatum(x.it.lt)}) nie je žiadny termín, ktorý by zákazníkovi vyhovoval. Nič nesľubuj a postupuj podľa bodu 4 (bez_dohody, inokedy).`;
   }
   x.ponuka = r; x.ponuknute.add(r.plan + ' ' + r.casOd);
@@ -9757,7 +10239,7 @@ function _v2EmaNajdi(it, p, ponuknute){
   let od = aiMinPlanDate();
   if (/^\d{4}-\d{2}-\d{2}$/.test(p.najskor || '') && p.najskor > od) od = p.najskor;
   const lt = it.lt; if (!lt) return null;
-  const isAdd = String(it.add || '').trim().toUpperCase() === 'A';
+  const isAdd = _aiJeAdd(it);
   const okres = ((it.region || '').trim() || detectOkres(it.adresa || '') || '').toUpperCase();
   for (let d = iso2date(od); date2iso(d) <= lt; d.setDate(d.getDate() + 1)){
     const iso = date2iso(d);
@@ -9775,7 +10257,7 @@ function _v2EmaNajdi(it, p, ponuknute){
   }
   return null;
 }
-// Voľné okná technika v deň (rovnaká mriežka ako aiTimeWindow: od 7:30 po 90 min, okno 2 h, kapacita = tím)
+// Voľné okná technika v deň (mriežka ako aiTimeWindow: od 7:30 po 90 min, okno 2 h, kapacita = tím)
 function _v2EmaSloty(technik, iso){
   const tim = (TECHNICI_DETAIL[technik] || {}).tim_velkost || 1;
   const pol = typeof nepPolden === 'function' ? nepPolden(technik, iso) : '';
@@ -9794,75 +10276,85 @@ async function v2EmaBezDohody(p){
   const x = _v2Ema; if (!x) return 'Chyba: hovor už neprebieha.';
   const typ = { clovek: 'chce hovoriť s dispečérkou', nespravna_osoba: 'nesprávna osoba' }[_v2Bez(p.vysledok)] || '';
   const pozn = `AI Ema${typ ? ': ' + typ : ''}${p.poznamka ? ' – ' + String(p.poznamka).trim() : ''}`;
-  try {
-    const row = await api('POST', '/api/v2/kontakt', { id_obj: x.id, vysledok: 'inokedy', poznamka: pozn.slice(0, 480) });
-    if (row && row.id_obj) _v2Kontakt.set(row.id_obj, row);
-  } catch (e){ v2EmaRiadok('err', '⚠ Zápis výsledku zlyhal: ' + e.message); }
-  x.vysledok = 'inokedy';
-  v2EmaRiadok('warn', '↻ Bez dohody' + pozn.replace(/^AI Ema/, ''));
-  _v2Mapa = null; renderMwfList();
+  try { await _v2EmaKontakt(x, { vysledok: 'inokedy', poznamka: pozn.slice(0, 480) }); }
+  catch (e){ v2EmaRiadok('err', '⚠ Zápis výsledku zlyhal: ' + e.message); }
+  x.vysledok = 'inokedy'; x.zhrnutie = pozn.replace(/^AI Ema(: | – )?/, '');
+  v2EmaRiadok('warn', '↩ Bez dohody' + pozn.replace(/^AI Ema/, ''));
   return 'Zapísané. Povedz, že sa ozve dispečérka, rozlúč sa a ukonči hovor.';
+}
+// Len V2 (ukážka): zákazník nedvíha – hovor sa ukončí a zapíše sa neprijatý hovor
+async function v2EmaNedviha(){
+  const x = _v2Ema; if (!x || x.vysledok) return;
+  x.vysledok = 'nedviha'; x.zhrnutie = 'Zákazník nedvíha.';
+  try { await _v2EmaKontakt(x, { vysledok: 'nedviha', poznamka: 'AI Ema: nedvíha' }); } catch (e){ v2EmaRiadok('err', '⚠ ' + e.message); }
+  v2EmaRiadok('warn', '✗ Nedvíha');
+  v2EmaUkonci();
 }
 async function v2EmaKoniec(chybaStartu){
   const x = _v2Ema; if (!x || x.ukoncene) return;
   x.ukoncene = true;
   if (!x.vysledok && !chybaStartu){
-    try {
-      const row = await api('POST', '/api/v2/kontakt', { id_obj: x.id, vysledok: 'inokedy', poznamka: 'AI Ema: hovor skončil bez dohody' });
-      if (row && row.id_obj) _v2Kontakt.set(row.id_obj, row);
-    } catch (_) {}
-    v2EmaRiadok('warn', '↻ Hovor skončil bez dohody');
+    try { await _v2EmaKontakt(x, { vysledok: 'inokedy', poznamka: 'AI Ema: hovor skončil bez dohody' }); } catch (_) {}
+    x.vysledok = 'inokedy'; x.zhrnutie = 'Hovor skončil bez dohody.';
+    v2EmaRiadok('warn', '↩ Hovor skončil bez dohody');
   }
   v2EmaRiadok('sys', '— hovor ukončený —');
   const s = document.getElementById('v2-ema-stav'); if (s) s.textContent = 'Hovor ukončený';
-  _v2Ema = null; _v2Mapa = null; renderMwfList();
+  _v2Ema = null; _aiMapa = null;
+  if (!chybaStartu){
+    try {
+      await api('POST', '/api/v2/hovor', { id_obj: x.id, vysledok: x.vysledok || '', zhrnutie: x.zhrnutie || '', agent: 'ema',
+        trvanie_s: Math.round((Date.now() - x.start) / 1000), prepis: x.prepis.filter(r => r.kto !== 'sep') });
+      _aiHovory.delete(x.id);
+    } catch (e){ v2EmaRiadok('err', '⚠ Prepis hovoru sa neuložil: ' + e.message); }
+  }
   if (x.vysledok === 'dohodnute'){
     v2EmaRiadok('sys', '📝 Zapisujem objednávku technikovi…');
-    await v2SchvalVybrane([x.uid]);
-    const o = MOCK_OBJ.find(z => String(z.id_obj || '').toUpperCase() === x.id);
-    v2EmaRiadok(o ? 'ok' : 'err', o ? `✓ Zapísaná: ${o.zdroj} · ${fmtD(o.plan)} ${o.cas_od || ''} → pribudla v Prepise do MWF` : '⚠ Objednávka sa nezapísala – pozri súhrn');
-    try { v2MwfPocet(); } catch (_) {}
+    const ok = await aiZapis(x.uid, { technik: x.ponuka.technik, plan: x.ponuka.plan, casOd: x.ponuka.casOd, casDo: x.ponuka.casDo });
+    v2EmaRiadok(ok ? 'ok' : 'err', ok ? `✓ Zapísaná: ${x.ponuka.technik} · ${fmtD(x.ponuka.plan)} ${x.ponuka.casOd || ''} → pribudla v Prepise do MWF` : '⚠ Objednávka sa nezapísala – je v zásobníku s popisom chyby');
   }
-  v2EmaObnovPohlad();
-  if (_v2EmaRad.length) setTimeout(v2EmaDalsi, 2500);
+  aiRender(true);
+  if (_aiRadBezi) setTimeout(aiDalsiHovor, 2500);
 }
 
-// Po hovore: súhrnný panel hromadného schválenia by zakryl Kapacitu technikov (výsledok je v paneli Emy),
-// fronta musí ostať viditeľná a formulár prázdny.
-function v2EmaObnovPohlad(){
-  try { v2DetZavri(); } catch (_) {}
-  try { if (typeof switchTab === 'function' && !document.getElementById('page0')?.classList.contains('active')) switchTab(0); } catch (_) {}
-  try { subSwitch('auto'); } catch (_) {}
-  try { const f = MWF_FILTER[_mwfRezim()]; if (f && !f.bal){ f.bal = true; } } catch (_) {}
-  _v2Mapa = null; renderMwfList(); updateMwfBadge();
-  try { const cf = document.getElementById('cap-from').value || T, ct = document.getElementById('cap-to').value || dt(9); renderCapTbl(cf, ct); } catch (_) {}
-  const p = document.getElementById('mwf-panel'); if (p) p.scrollIntoView({ block: 'nearest' });
-}
-
-// ── Panel s prepisom hovoru ───────────────────────────────────
+// ── Panel hovoru (v pravom stĺpci AI režimu) ──────────────────
 function v2EmaPanel(){
+  const host = document.getElementById('v2ai-ema'); if (!host) return;
   let el = document.getElementById('v2-ema');
   if (!el){
     el = document.createElement('div'); el.id = 'v2-ema'; el.className = 'v2-ema';
-    el.innerHTML = `<div class="v2-ema-h"><span>🤖 AI agent Ema · <span id="v2-ema-stav">Pripájam…</span></span>
-        <span><button type="button" class="btn btn-xs btn-red" id="v2-ema-stop">Ukončiť hovor</button>
+    el.innerHTML = `<div class="v2-ema-h"><span>🤖 Asistentka Ema · <span id="v2-ema-stav">Pripájam…</span></span>
+        <span><button type="button" class="btn btn-xs" id="v2-ema-ned" title="Len ukážka V2: zákazník nedvíha">✗ Nedvíha</button>
+        <button type="button" class="btn btn-xs btn-red" id="v2-ema-stop">Ukončiť</button>
         <button type="button" class="btn btn-xs" id="v2-ema-x" title="Zavrieť panel">✕</button></span></div>
-      <div class="v2-ema-b" id="v2-ema-b"></div>`;
-    document.body.appendChild(el);
-    el.querySelector('#v2-ema-stop').onclick = () => { _v2EmaRad = []; v2EmaUkonci(); };
+      <div class="v2-ema-b" id="v2-ema-b"></div>
+      <div class="v2-ema-f">Len V2 (ukážka). V ostrej verzii volania bežia na pozadí bez tohto panela.</div>`;
+    el.querySelector('#v2-ema-stop').onclick = () => { _aiRadBezi = false; v2EmaUkonci(); };
+    el.querySelector('#v2-ema-ned').onclick = v2EmaNedviha;
     el.querySelector('#v2-ema-x').onclick = () => { if (_v2Ema){ toast('Najprv ukonči hovor'); return; } el.style.display = 'none'; };
   }
+  if (el.parentElement !== host) host.appendChild(el);
   el.style.display = 'flex';
   const s = el.querySelector('#v2-ema-stav'); if (s) s.textContent = 'Pripájam…';
   if (el.querySelector('#v2-ema-b').children.length) v2EmaRiadok('sep', '');
 }
 function v2EmaRiadok(kto, txt){
+  if (_v2Ema && kto !== 'sep') _v2Ema.prepis.push({ kto, txt: String(txt || ''), t: Math.round((Date.now() - _v2Ema.start) / 1000) });
   const b = document.getElementById('v2-ema-b'); if (!b) return;
   const d = document.createElement('div'); d.className = 'v2-ema-r v2-ema-' + kto;
   const kdo = { ema: 'Ema', zak: 'Zákazník' }[kto];
   d.innerHTML = kdo ? `<b>${kdo}:</b> ${_v2esc(txt)}` : _v2esc(txt);
   b.appendChild(d); b.scrollTop = b.scrollHeight;
 }
+
+// Klasický režim: stavy z AI režimu v riadku fronty
+const _aiBadgeOrig = v2KontaktBadge;
+v2KontaktBadge = function(n){
+  const k = n && n.kontakt;
+  if (k && !n.tzp && k.stav === 'na_volanie') return '<span class="v2-kont v2-kont-nie">· 🤖 v rade na volanie AI</span>';
+  if (k && !n.tzp && k.stav === 'zasobnik') return '<span class="v2-kont v2-kont-nie">· 📞 nevolané</span>';
+  return _aiBadgeOrig.apply(this, arguments);
+};
 </script>
 <script src="poruchy_modul_v10.js"></script>
 <div class="v2-badge">V2 TEST · Dispečing 2.0</div>
