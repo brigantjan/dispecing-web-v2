@@ -527,7 +527,7 @@ body.v2ai-on{overflow:hidden}
 .v2ai-rez{display:flex;align-items:center;gap:6px;margin-left:16px;font-size:12px;color:#bfdbfe}
 .v2ai-seg{display:flex;background:#1e40af;border-radius:9px;padding:3px;gap:3px}
 .v2ai-seg button{border:0;background:transparent;color:#dbeafe;font:600 13px inherit;font-family:inherit;padding:6px 12px;border-radius:7px;cursor:pointer}
-.v2ai-seg button.act{background:#fff;color:#1e3a8a;font-weight:700;cursor:default}
+.v2ai-seg button:hover{background:rgba(255,255,255,.12)}
 .v2ai-bar{background:#fff;border-bottom:1px solid #e2e8f0;padding:8px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .v2ai-bar-r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .v2ai-fial{background:#6d28d9!important;border-color:#5b21b6!important;color:#fff!important}
@@ -585,6 +585,35 @@ b.v2ai-id{color:#0f172a;cursor:default}
 .v2ai-leg{display:inline-block;border-radius:3px}
 .v2ai-plus{color:#6d28d9;font-weight:700}.v2ai-por{color:#b91c1c;font-weight:700}
 .v2ai-tim{font-size:9px;color:#d97706;font-weight:700;background:#fef3c7;padding:1px 4px;border-radius:3px}
+#mwf-panel .mwf-hdr{flex-wrap:wrap;row-gap:4px}
+#mwf-panel .mwf-hdr .v2-mwf-btn{white-space:nowrap}
+.v2ai{background:#cbd5e1}
+.v2ai-main{background:#cbd5e1}
+.v2ai-k{border:1px solid #94a3b8;box-shadow:0 1px 3px rgba(15,23,42,.18)}
+.v2ai-k-hov{box-shadow:0 0 0 3px #fbbf24,0 2px 6px rgba(15,23,42,.25)}
+.v2ai-sep{color:#1e293b}.v2ai-sep::after{border-top-color:#64748b}
+.v2ai-pozn{color:#334155}
+.v2ai-kap{border-color:#94a3b8;box-shadow:0 1px 3px rgba(15,23,42,.18)}
+.v2ai-prazdne{border-color:#64748b;background:#f8fafc}
+.v2ai-kt-wk{background:#fff0f0!important;color:#c62828}
+.v2ai-kt-wkc{background-image:linear-gradient(rgba(239,68,68,.08),rgba(239,68,68,.08))}
+.v2ai-kt td.v2ai-kt-hov{background:#fde047!important;outline:3px solid #ca8a04;outline-offset:-3px;font-weight:800;font-size:13px;transition:background .15s}
+.v2ai-kt .v2ai-kt-hovh{background:#fef9c3!important;color:#713f12}
+.v2ai-ikon{border:1px solid #cbd5e1;background:#fff;border-radius:7px;width:30px;height:28px;cursor:pointer;font-size:15px;line-height:1;color:#334155}
+.v2ai-ikon:hover{background:#f1f5f9}
+.v2ai-puls{display:inline-flex;align-items:center;gap:8px;background:#ede9fe;color:#4c1d95;border:1px solid #c4b5fd;border-radius:999px;padding:4px 12px 4px 10px;font-weight:600;font-size:12px;min-width:340px}
+.v2ai-puls-vola{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.v2ai-eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.v2ai-eq i{display:block;width:3px;background:currentColor;border-radius:1px;animation:v2aiEq 1.1s ease-in-out infinite}
+.v2ai-eq i:nth-child(2){animation-delay:-.3s}.v2ai-eq i:nth-child(3){animation-delay:-.6s}.v2ai-eq i:nth-child(4){animation-delay:-.15s}
+@keyframes v2aiEq{0%,100%{height:3px}50%{height:14px}}
+.v2ai-seg .v2ai-ai-pill{position:relative;display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:7px;font-weight:700;font-size:13px;color:#1e3a8a;background:linear-gradient(100deg,#fff 0%,#fff 40%,#c4b5fd 50%,#fff 60%,#fff 100%);background-size:250% 100%;animation:v2aiLesk 3.2s linear infinite;box-shadow:0 0 0 0 rgba(167,139,250,.7);cursor:default}
+.v2ai-seg .v2ai-ai-pill::after{content:'';position:absolute;inset:-3px;border-radius:9px;box-shadow:0 0 10px 2px rgba(196,181,253,.9);animation:v2aiZiara 2.4s ease-in-out infinite;pointer-events:none}
+.v2ai-ai-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.8);animation:v2aiDot 1.6s ease-out infinite}
+@keyframes v2aiLesk{0%{background-position:150% 0}100%{background-position:-100% 0}}
+@keyframes v2aiZiara{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes v2aiDot{0%{box-shadow:0 0 0 0 rgba(34,197,94,.8)}80%,100%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
+@media (prefers-reduced-motion:reduce){.v2ai-eq i,.v2ai-seg .v2ai-ai-pill,.v2ai-seg .v2ai-ai-pill::after,.v2ai-ai-dot{animation:none}}
 .v2-badge{position:fixed;bottom:8px;left:8px;z-index:99999;background:#7c3aed;color:#fff;font:700 11px/1 sans-serif;padding:5px 8px;border-radius:4px;opacity:.92;pointer-events:none}
 </style>
 </head>
@@ -9714,12 +9743,13 @@ function aiOtvor(){
   _aiOn = true; try { localStorage.setItem('v2_rezim', 'ai'); } catch (_) {}
   document.body.classList.add('v2ai-on');
   aiKostra(); aiRender(true);
+  aiAutoStart();
   try { v2KontaktNacitaj(true); } catch (_) {}
   try { v2MwfPocet(); } catch (_) {}
 }
 function aiZavri(){
   if (_v2Ema){ toast('Najprv ukonči hovor'); return; }
-  _aiOn = false; _aiRadBezi = false; try { localStorage.setItem('v2_rezim', 'klasik'); } catch (_) {}
+  _aiOn = false; _aiRadBezi = false; aiAutoStop(); try { localStorage.setItem('v2_rezim', 'klasik'); } catch (_) {}
   document.body.classList.remove('v2ai-on');
   const el = document.getElementById('v2ai'); if (el) el.style.display = 'none';
   try { subSwitch('auto'); renderMwfList(); updateMwfBadge(); } catch (_) {}
@@ -9765,11 +9795,12 @@ function aiKostra(){
         <b class="v2ai-logo">DISPEČING 2.0</b><span class="v2ai-st" id="v2ai-st"></span>
         <span class="v2ai-rez"><span>Režim:</span><span class="v2ai-seg">
           <button type="button" id="v2ai-klasik" title="Pôvodný spôsob: Automatický zápis (MWF) a Manuálny zápis">📧 Klasický (automatický / manuálny zápis)</button>
-          <button type="button" class="act" aria-pressed="true">🤖 AI režim</button></span></span>
+          <span class="act v2ai-ai-pill" aria-current="true"><span class="v2ai-ai-dot" aria-hidden="true"></span>🤖 AI režim</span></span></span>
         <span class="v2ai-user" id="v2ai-user"></span>
       </header>
       <div class="v2ai-bar">
-        <button type="button" class="btn btn-sm" id="v2ai-load">↻ Načítať maily</button>
+        <span class="v2ai-puls" id="v2ai-puls" aria-live="polite"><span class="v2ai-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="v2ai-puls-t">AI pracuje</span></span>
+        <button type="button" class="v2ai-ikon" id="v2ai-load" title="Skontrolovať maily hneď (inak automaticky každé 2 minúty)" aria-label="Skontrolovať maily hneď">↻</button>
         <span class="adr-m" id="v2ai-info"></span>
         <span class="v2ai-bar-r">
           <button type="button" class="btn btn-sm v2ai-fial" id="v2ai-rad"></button>
@@ -9782,11 +9813,14 @@ function aiKostra(){
       </main>`;
     document.body.appendChild(el);
     el.querySelector('#v2ai-klasik').onclick = aiZavri;
-    el.querySelector('#v2ai-load').onclick = () => { try { mwfLoad(); } catch (e) { toast('⚠ ' + e.message); } };
+    el.querySelector('#v2ai-load').onclick = () => aiNacitajMaily(true);
     el.querySelector('#v2ai-mwf').onclick = () => v2MwfOtvor();
     el.querySelector('#v2ai-rad').onclick = () => _aiRadBezi ? aiZastavRad() : aiSpustiRad();
     el.addEventListener('click', aiKlik);
     el.addEventListener('change', aiZmena);
+    el.addEventListener('mouseover', aiHoverKarta);
+    el.addEventListener('focusin', aiHoverKarta);
+    el.querySelector('#v2ai-l').addEventListener('mouseleave', () => { if (!_aiPisem()) aiKapZvyrazni(null); });
   }
   el.style.display = 'flex';
   const st = { zilina: 'ŽILINA', bratislava: 'BRATISLAVA', trencin: 'TRENČÍN' };
@@ -9822,6 +9856,8 @@ function aiKreslit(){
   const hl = _aiDetUid ? mapa.get(_aiDetUid) : null;
   document.getElementById('v2ai-kap').innerHTML = aiKapHtml(hl && hl.technik ? hl : null);
   if (_aiDetUid) aiHovoryNacitaj(_aiDetUid);
+  if (typeof _aiHovUid !== 'undefined' && _aiHovUid) aiKapZvyrazni(_aiHovUid);
+  aiTik(true);
 }
 
 const _AI_CHIPS = [['nove', 'Na spracovanie'], ['vratene', 'z toho vrátené od AI'], ['rad', 'V rade na volanie'], ['vola', 'Volá sa']];
@@ -9875,7 +9911,7 @@ function _aiNavrhBlok(it, n){
   const varov = [];
   if (n.dov) varov.push('technik má v ten deň dovolenku');
   if (n.poLt) varov.push('termín je po LT');
-  if (!n.upravene && n.stav === 'warn' && n.pricina) varov.push(n.pricina);
+  if (!n.upravene && n.stav === 'warn' && n.pricina && !(n.poLt && /LT/.test(n.pricina))) varov.push(n.pricina);
   const adr = (n.adr || {}).stav === 'nacitava' ? '<span class="adr-m">📍 kontrolujem adresu…</span>'
     : (n.priznaky || []).length ? `<span class="v2ai-pozor" data-v2-adrdet="${uid}" title="Zobraziť, čo sa na adrese robilo">📍 ${n.priznaky.map(_v2esc).join(' · ')}</span>`
     : (n.zrInfo && n.zrInfo.stav === 'preferovany') ? `<span class="v2ai-ok">📍 zriaďovateľ ${_v2esc(n.zrInfo.meno)}</span>`
@@ -9900,7 +9936,7 @@ function aiKartaHtml(it, n){
   const chyba = _aiChyba.get(it.mail_uid);
   const tzp = n.tzp ? `<span class="v2ai-tag v2ai-tag-ok">termín z predaja ${fmtD(it.termin_d)}${it.cas_od ? ' ' + _v2esc(it.cas_od) : ''}</span>` : '';
   if (kat === 'rad'){
-    return `<article class="v2ai-k v2ai-k-rad">${_aiHlavickaKarty(it, true)}
+    return `<article data-uid="${uid}" class="v2ai-k v2ai-k-rad">${_aiHlavickaKarty(it, true)}
       <div class="v2ai-radr"><span>📞 Ema ponúkne: <b>${_v2esc(n.technik || '')}</b> · ${fmtD(n.plan)}${n.casOd ? ' ' + _v2esc(n.casOd) : ''}</span>
       <button type="button" class="btn btn-xs" data-ai-akcia="spat" data-uid="${uid}">Späť do zásobníka</button></div></article>`;
   }
@@ -9913,7 +9949,7 @@ function aiKartaHtml(it, n){
   if (ma) btn.push(`<button type="button" class="btn btn-sm btn-green" data-ai-akcia="zapisat" data-uid="${uid}">✓ Zapísať bez volania</button>`);
   if (kat === 'vratene' && k && (k.nedviha || 0) >= V2_AI_NEDVIHA_STORNO) btn.push(`<button type="button" class="btn btn-sm btn-red v2ai-vpravo" data-ai-akcia="storno" data-uid="${uid}">Vrátiť do ST (storno)</button>`);
   else btn.push(`<button type="button" class="btn btn-sm v2ai-vpravo v2ai-vymaz" data-ai-akcia="vymazat" data-uid="${uid}" title="Vymazať z zásobníka (mail sa označí ako prečítaný)">Vymazať</button>`);
-  return `<article class="v2ai-k${kat === 'vratene' ? ' v2ai-k-vrat' : ''}${!it.typ || !it.balik ? ' v2ai-k-warn' : ''}">
+  return `<article data-uid="${uid}" class="v2ai-k${kat === 'vratene' ? ' v2ai-k-vrat' : ''}${!it.typ || !it.balik ? ' v2ai-k-warn' : ''}">
       ${_aiHlavickaKarty(it, true).replace('</div>', tzp + '</div>')}
       ${kat === 'vratene' ? _aiVratenieBlok(it, k, uid) : ''}
       ${_aiNavrhBlok(it, n)}
@@ -9966,8 +10002,8 @@ async function aiHovoryNacitaj(uid){
 // ── Kapacita technikov (s nezapísanými návrhmi) ───────────────
 function aiKapHtml(hl){
   if (!_aiKapOd) _aiKapOd = T;
-  if (!_aiKapDo){ const d = _aiPracDni(_aiKapOd, 8); _aiKapDo = d[d.length - 1]; }
-  const dni = []; for (const d = iso2date(_aiKapOd); date2iso(d) <= _aiKapDo && dni.length < 31; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && d.getDay() !== 6) dni.push(date2iso(d));
+  if (!_aiKapDo){ const d = iso2date(_aiKapOd); d.setDate(d.getDate() + 9); _aiKapDo = date2iso(d); }
+  const dni = []; for (const d = iso2date(_aiKapOd); date2iso(d) <= _aiKapDo && dni.length < 31; d.setDate(d.getDate() + 1)) dni.push(date2iso(d));
   const grid = {}, fant = {};
   MOCK_OBJ.forEach(o => { if (!o.plan || o.real || !o.zdroj || o.farba === 'zlta' || o.plan < _aiKapOd || o.plan > _aiKapDo) return; ((grid[o.zdroj] = grid[o.zdroj] || {})[o.plan] = (grid[o.zdroj][o.plan] || 0) + 1); });
   _aiFantomy.forEach(f => { if (f.plan < _aiKapOd || f.plan > _aiKapDo) return; ((fant[f.technik] = fant[f.technik] || {})[f.plan] = (fant[f.technik][f.plan] || 0) + 1); });
@@ -9977,21 +10013,21 @@ function aiKapHtml(hl){
       <label>od <input type="date" class="fld" data-ai-kap="od" value="${_aiKapOd}"></label>
       <label>do <input type="date" class="fld" data-ai-kap="do" value="${_aiKapDo}"></label></div>
     <div class="v2ai-kap-s"><table class="v2ai-kt"><thead><tr><th class="v2ai-kt-t">Technik</th>`;
-  dni.forEach(d => { const dt = iso2date(d); h += `<th class="${isVikendSviatok(d) ? 'v2ai-kt-sv' : ''}">${_V2_DEN_K[dt.getDay()]} ${dt.getDate()}.${dt.getMonth() + 1}.</th>`; });
+  dni.forEach(d => { const dt = iso2date(d); h += `<th class="${isVikendSviatok(d) ? 'v2ai-kt-wk' : ''}" data-kd="${d}">${_V2_DEN_K[dt.getDay()]} ${dt.getDate()}.${dt.getMonth() + 1}.</th>`; });
   h += '</tr></thead><tbody>';
   techs.forEach(t => {
     const tim = getTimVelkost(t);
-    h += `<tr><td class="v2ai-kt-t">${_v2esc(t)}${tim > 1 ? ` <span class="v2ai-tim">×${tim}</span>` : ''}</td>`;
+    h += `<tr><td class="v2ai-kt-t" data-kt="${_v2esc(t)}">${_v2esc(t)}${tim > 1 ? ` <span class="v2ai-tim">×${tim}</span>` : ''}</td>`;
     dni.forEach(d => {
-      const hlc = hl && hl.technik === t && hl.plan === d ? ' v2ai-kt-hl' : '';
-      if (isVikendSviatok(d)){ h += `<td class="v2ai-kt-sv${hlc}">sviatok</td>`; return; }
-      if (isTechnikNaDovolenke(t, d)){ h += `<td class="v2ai-kt-dov${hlc}">${nepTyp(t, d) === 'PN' ? 'PN' : 'dovolenka'}</td>`; return; }
+      const hlc = (hl && hl.technik === t && hl.plan === d ? ' v2ai-kt-hl' : '') + (isVikendSviatok(d) ? ' v2ai-kt-wkc' : '');
+      const da = ` data-kt="${_v2esc(t)}" data-kd="${d}"`;
+      if (isTechnikNaDovolenke(t, d)){ h += `<td class="v2ai-kt-dov${hlc}"${da}>${nepTyp(t, d) === 'PN' ? 'PN' : 'dovolenka'}</td>`; return; }
       const v = (grid[t] || {})[d] || 0, f = (fant[t] || {})[d] || 0;
       let p = 0; try { p = porZoznamPreDen(t, d).length; } catch (_) {}
       const pol = typeof nepPolden === 'function' ? nepPolden(t, d) : '';
       const kk = pol ? 0.5 : 1, zat = v + f + PORUCHA_VAHA * p;
       const cls = zat === 0 ? '' : zat <= 4 * tim * kk ? 'v2ai-kt-z' : zat <= 9 * tim * kk ? 'v2ai-kt-o' : 'v2ai-kt-c';
-      h += `<td class="${cls}${f ? ' v2ai-kt-f' : ''}${hlc}" title="${v} zapísaných${f ? `, ${f} návrh(y) zo zásobníka` : ''}${p ? `, ${p} porúch` : ''}${pol ? ', ½ dňa voľno' : ''}">${v || (f ? '' : '—')}${f ? `<b class="v2ai-plus">+${f}</b>` : ''}${p ? `<span class="v2ai-por"> +🔧${p}</span>` : ''}${pol ? ' ½' : ''}</td>`;
+      h += `<td class="${cls}${f ? ' v2ai-kt-f' : ''}${hlc}"${da} title="${v} zapísaných${f ? `, ${f} návrh(y) zo zásobníka` : ''}${p ? `, ${p} porúch` : ''}${pol ? ', ½ dňa voľno' : ''}">${v || (f ? '' : '—')}${f ? `<b class="v2ai-plus">+${f}</b>` : ''}${p ? `<span class="v2ai-por"> +🔧${p}</span>` : ''}${pol ? ' ½' : ''}</td>`;
     });
     h += '</tr>';
   });
@@ -10357,6 +10393,69 @@ v2KontaktBadge = function(n){
   if (k && !n.tzp && k.stav === 'zasobnik') return '<span class="v2-kont v2-kont-nie">· 📞 nevolané</span>';
   return _aiBadgeOrig.apply(this, arguments);
 };
+
+// ── Automatické načítanie mailov + „živý“ stav AI (len v AI režime) ──
+const V2_AI_MAIL_SEK = 120;            // kontrola schránky každé 2 minúty
+let _aiMailT = null, _aiTikT = null, _aiPoslKontrola = 0, _aiTikI = 0;
+async function aiNacitajMaily(rucne){
+  if (!_aiOn || (typeof _mwfBusy !== 'undefined' && _mwfBusy)) return;
+  _aiPoslKontrola = Date.now();
+  // automatická kontrola nesmie každé 2 min vyskakovať hláškou „IMAP: 0 nových“ – ukážu sa len chyby a nové maily
+  const toastOrig = window.toast;
+  if (!rucne) window.toast = function(m){ const t = String(m || ''); if (/⚠|chyb/i.test(t) || (/nov/i.test(t) && !/\b0 nov/.test(t))) return toastOrig.apply(this, arguments); };
+  try { await mwfLoad(); } catch (e) { if (rucne) toast('⚠ ' + e.message); }
+  finally { window.toast = toastOrig; }
+  aiTik(true);
+}
+function aiAutoStart(){
+  aiAutoStop();
+  if (!_aiPoslKontrola || Date.now() - _aiPoslKontrola > V2_AI_MAIL_SEK * 1000) setTimeout(() => aiNacitajMaily(false), 800);
+  _aiMailT = setInterval(() => { if (Date.now() - _aiPoslKontrola >= V2_AI_MAIL_SEK * 1000) aiNacitajMaily(false); }, 5000);
+  _aiTikT = setInterval(() => aiTik(false), 1000);
+}
+function aiAutoStop(){ clearInterval(_aiMailT); clearInterval(_aiTikT); _aiMailT = _aiTikT = null; }
+// Rotujúci stav – len skutočné údaje (schránka, kapacita, zásobník, hovor)
+function aiTik(hned){
+  const el = document.getElementById('v2ai-puls-t'); if (!el || !_aiOn) return;
+  const busy = typeof _mwfBusy !== 'undefined' && _mwfBusy;
+  const puls = document.getElementById('v2ai-puls'); if (puls) puls.classList.toggle('v2ai-puls-vola', !!_v2Ema);
+  if (_v2Ema){ el.textContent = `Ema telefonuje · ${_v2Ema.id}`; return; }
+  if (busy){ el.textContent = 'Čítam nové maily zo schránky…'; return; }
+  if (!hned && ++_aiTikI % 4) return;                 // text sa mení každé 4 s
+  const pol = aiPolozky(), add = pol.filter(_aiJeAdd).length;
+  const zost = Math.max(0, V2_AI_MAIL_SEK - Math.round((Date.now() - _aiPoslKontrola) / 1000));
+  const hm = _aiPoslKontrola ? new Date(_aiPoslKontrola).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }) : '–';
+  const techn = (TECHNICI || []).length;
+  const msg = [
+    `Sledujem schránku · posledná kontrola ${hm} · ďalšia o ${Math.floor(zost / 60)}:${_v2Dva(zost % 60)}`,
+    `Prepočítavam kapacitu · ${techn} technikov`,
+    `V zásobníku ${pol.length} objednávok · z toho ${add} aktivačných`,
+    _aiRadBezi ? 'Volanie beží – Ema prechádza rad' : `V rade na volanie: ${pol.filter(it => aiKat(it) === 'rad').length}`,
+  ];
+  el.textContent = msg[Math.floor(_aiTikI / 4) % msg.length];
+}
+
+// ── Zvýraznenie bunky kapacity pre objednávku pod myšou / v úprave ──
+let _aiHovUid = null;
+function aiHoverKarta(ev){
+  const a = ev.target.closest && ev.target.closest('#v2ai-l article[data-uid]');
+  const uid = a ? a.dataset.uid : null;
+  if (uid === _aiHovUid) return;
+  if (!uid && ev.type === 'mouseover') return;        // medzi kartami nechaj posledné zvýraznenie
+  aiKapZvyrazni(uid);
+}
+function aiKapZvyrazni(uid){
+  _aiHovUid = uid;
+  document.querySelectorAll('#v2ai-kap .v2ai-kt-hov, #v2ai-kap .v2ai-kt-hovh, #v2ai-l .v2ai-k-hov').forEach(e => e.classList.remove('v2ai-kt-hov', 'v2ai-kt-hovh', 'v2ai-k-hov'));
+  if (!uid) return;
+  const it = mwfQueue.find(x => x.mail_uid === uid); const n = it && aiNavrh(it);
+  const art = document.querySelector(`#v2ai-l article[data-uid="${CSS.escape(uid)}"]`); if (art) art.classList.add('v2ai-k-hov');
+  if (!n || !n.technik || !n.plan) return;
+  const t = CSS.escape(n.technik);
+  const td = document.querySelector(`#v2ai-kap td[data-kt="${t}"][data-kd="${n.plan}"]`);
+  if (td){ td.classList.add('v2ai-kt-hov'); const s = td.closest('.v2ai-kap-s'); if (s){ const l = td.offsetLeft - s.clientWidth / 2; if (td.offsetLeft < s.scrollLeft + 140 || td.offsetLeft + td.offsetWidth > s.scrollLeft + s.clientWidth) s.scrollTo({ left: Math.max(0, l), behavior: 'smooth' }); } }
+  document.querySelectorAll(`#v2ai-kap td.v2ai-kt-t[data-kt="${t}"], #v2ai-kap th[data-kd="${n.plan}"]`).forEach(e => e.classList.add('v2ai-kt-hovh'));
+}
 </script>
 <script src="poruchy_modul_v10.js"></script>
 <div class="v2-badge">V2 TEST · Dispečing 2.0</div>
