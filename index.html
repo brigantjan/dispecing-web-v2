@@ -601,19 +601,41 @@ b.v2ai-id{color:#0f172a;cursor:default}
 .v2ai-kt .v2ai-kt-hovh{background:#fef9c3!important;color:#713f12}
 .v2ai-ikon{border:1px solid #cbd5e1;background:#fff;border-radius:7px;width:30px;height:28px;cursor:pointer;font-size:15px;line-height:1;color:#334155}
 .v2ai-ikon:hover{background:#f1f5f9}
-.v2ai-puls{display:inline-flex;align-items:center;gap:8px;background:#ede9fe;color:#4c1d95;border:1px solid #c4b5fd;border-radius:999px;padding:4px 12px 4px 10px;font-weight:600;font-size:12px;min-width:340px}
-.v2ai-puls-vola{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
-.v2ai-eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
-.v2ai-eq i{display:block;width:3px;background:currentColor;border-radius:1px;animation:v2aiEq 1.1s ease-in-out infinite}
-.v2ai-eq i:nth-child(2){animation-delay:-.3s}.v2ai-eq i:nth-child(3){animation-delay:-.6s}.v2ai-eq i:nth-child(4){animation-delay:-.15s}
-@keyframes v2aiEq{0%,100%{height:3px}50%{height:14px}}
-.v2ai-seg .v2ai-ai-pill{position:relative;display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:7px;font-weight:700;font-size:13px;color:#1e3a8a;background:linear-gradient(100deg,#fff 0%,#fff 40%,#c4b5fd 50%,#fff 60%,#fff 100%);background-size:250% 100%;animation:v2aiLesk 3.2s linear infinite;box-shadow:0 0 0 0 rgba(167,139,250,.7);cursor:default}
-.v2ai-seg .v2ai-ai-pill::after{content:'';position:absolute;inset:-3px;border-radius:9px;box-shadow:0 0 10px 2px rgba(196,181,253,.9);animation:v2aiZiara 2.4s ease-in-out infinite;pointer-events:none}
-.v2ai-ai-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.8);animation:v2aiDot 1.6s ease-out infinite}
-@keyframes v2aiLesk{0%{background-position:150% 0}100%{background-position:-100% 0}}
-@keyframes v2aiZiara{0%,100%{opacity:.25}50%{opacity:1}}
-@keyframes v2aiDot{0%{box-shadow:0 0 0 0 rgba(34,197,94,.8)}80%,100%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
-@media (prefers-reduced-motion:reduce){.v2ai-eq i,.v2ai-seg .v2ai-ai-pill,.v2ai-seg .v2ai-ai-pill::after,.v2ai-ai-dot{animation:none}}
+.v2ai-puls{display:inline-flex;align-items:center;gap:9px;background:linear-gradient(90deg,#ede9fe,#e0f2fe);color:#3b0764;border:1px solid #c4b5fd;border-radius:999px;padding:4px 14px 4px 10px;font-weight:600;font-size:12px;width:430px;max-width:100%;overflow:hidden;transition:background .6s,border-color .6s,color .6s}
+.v2ai-st-vola .v2ai-puls{background:linear-gradient(90deg,#fee2e2,#fff1f2);border-color:#fca5a5;color:#7f1d1d}
+.v2ai-eq{display:inline-flex;align-items:center;gap:2px;height:16px;flex:none}
+.v2ai-eq i{display:block;width:3px;height:16px;border-radius:2px;background:linear-gradient(#8b5cf6,#06b6d4);transform-origin:center;animation:v2aiEq 1.6s ease-in-out infinite}
+.v2ai-eq i:nth-child(1){animation-delay:-1.2s}.v2ai-eq i:nth-child(2){animation-delay:-.9s}.v2ai-eq i:nth-child(3){animation-delay:-.3s}.v2ai-eq i:nth-child(4){animation-delay:-.6s}.v2ai-eq i:nth-child(5){animation-delay:-1.4s}
+.v2ai-st-vola .v2ai-eq i{background:linear-gradient(#ef4444,#f97316);animation-duration:.7s}
+@keyframes v2aiEq{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
+.v2ai-tick{position:relative;flex:1;height:18px;overflow:hidden}
+.v2ai-tick-s{position:absolute;inset:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;opacity:0;transform:translateY(100%);filter:blur(2px);transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s,filter .55s}
+.v2ai-tick-s.on{opacity:1;transform:none;filter:none}
+.v2ai-tick-s.von{opacity:0;transform:translateY(-100%);filter:blur(2px)}
+.v2ai-prog{position:relative;height:3px;background:rgba(15,23,42,.08);overflow:hidden;flex:none}
+.v2ai-prog i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#8b5cf6,#06b6d4,#8b5cf6);background-size:200% 100%;animation:v2aiPruh 4s linear infinite}
+.v2ai-prog-busy i{transform:scaleX(1)!important;transition:none!important;animation-duration:.8s;opacity:.9}
+@keyframes v2aiPruh{to{background-position:-200% 0}}
+.v2ai-seg .v2ai-ai-pill{position:relative;display:inline-flex;align-items:center;gap:9px;padding:5px 14px 5px 8px;border-radius:8px;background:#fff;cursor:default;box-shadow:0 0 0 1px rgba(255,255,255,.6),0 0 14px rgba(139,92,246,.55)}
+.v2ai-ai-txt{font-weight:800;font-size:13px;letter-spacing:.02em;background:linear-gradient(90deg,#1e3a8a 0%,#1e3a8a 35%,#8b5cf6 45%,#06b6d4 55%,#1e3a8a 65%,#1e3a8a 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:v2aiText 5s linear infinite}
+@keyframes v2aiText{0%{background-position:100% 0}100%{background-position:-200% 0}}
+.v2ai-orb{position:relative;width:24px;height:24px;flex:none;display:inline-block}
+.v2ai-orb-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#8b5cf6,#06b6d4,#22c55e,#8b5cf6);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));animation:v2aiRot 2.6s linear infinite}
+.v2ai-orb-core{position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c4b5fd,#7c3aed 60%,#4c1d95);box-shadow:0 0 8px rgba(124,58,237,.8);animation:v2aiDych 2.2s ease-in-out infinite}
+.v2ai-orb-p{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#06b6d4;box-shadow:0 0 4px #06b6d4}
+.v2ai-p1{animation:v2aiObeh 1.8s linear infinite}
+.v2ai-p2{background:#8b5cf6;box-shadow:0 0 4px #8b5cf6;animation:v2aiObeh 2.7s linear infinite reverse;animation-delay:-.9s}
+.v2ai-p3{width:3px;height:3px;background:#22c55e;box-shadow:0 0 4px #22c55e;animation:v2aiObeh 3.6s linear infinite;animation-delay:-2s}
+.v2ai-orb-vlna{position:absolute;inset:0;border-radius:50%;border:2px solid #ef4444;opacity:0;pointer-events:none}
+.v2ai-st-vola .v2ai-orb-vlna{animation:v2aiVlna 1.4s ease-out infinite}
+.v2ai-st-vola .v2ai-v2{animation-delay:.7s}
+.v2ai-st-vola .v2ai-orb-core{background:radial-gradient(circle at 35% 35%,#fecaca,#ef4444 60%,#991b1b);box-shadow:0 0 8px rgba(239,68,68,.8);animation-duration:.8s}
+.v2ai-st-mail .v2ai-orb-ring{animation-duration:.7s}
+@keyframes v2aiRot{to{transform:rotate(360deg)}}
+@keyframes v2aiDych{0%,100%{transform:scale(.82)}50%{transform:scale(1.05)}}
+@keyframes v2aiObeh{from{transform:rotate(0deg) translateX(13px)}to{transform:rotate(360deg) translateX(13px)}}
+@keyframes v2aiVlna{0%{transform:scale(.9);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.v2ai-eq i,.v2ai-ai-txt,.v2ai-orb *,.v2ai-prog i{animation:none!important}.v2ai-tick-s{transition:none}}
 .v2-badge{position:fixed;bottom:8px;left:8px;z-index:99999;background:#7c3aed;color:#fff;font:700 11px/1 sans-serif;padding:5px 8px;border-radius:4px;opacity:.92;pointer-events:none}
 </style>
 </head>
@@ -9795,11 +9817,11 @@ function aiKostra(){
         <b class="v2ai-logo">DISPEČING 2.0</b><span class="v2ai-st" id="v2ai-st"></span>
         <span class="v2ai-rez"><span>Režim:</span><span class="v2ai-seg">
           <button type="button" id="v2ai-klasik" title="Pôvodný spôsob: Automatický zápis (MWF) a Manuálny zápis">📧 Klasický (automatický / manuálny zápis)</button>
-          <span class="act v2ai-ai-pill" aria-current="true"><span class="v2ai-ai-dot" aria-hidden="true"></span>🤖 AI režim</span></span></span>
+          <span class="act v2ai-ai-pill" aria-current="true"><span class="v2ai-orb" aria-hidden="true"><span class="v2ai-orb-ring"></span><span class="v2ai-orb-core"></span><i class="v2ai-orb-p v2ai-p1"></i><i class="v2ai-orb-p v2ai-p2"></i><i class="v2ai-orb-p v2ai-p3"></i><span class="v2ai-orb-vlna"></span><span class="v2ai-orb-vlna v2ai-v2"></span></span><span class="v2ai-ai-txt">AI režim</span></span></span></span>
         <span class="v2ai-user" id="v2ai-user"></span>
       </header>
       <div class="v2ai-bar">
-        <span class="v2ai-puls" id="v2ai-puls" aria-live="polite"><span class="v2ai-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="v2ai-puls-t">AI pracuje</span></span>
+        <span class="v2ai-puls" id="v2ai-puls"><span class="v2ai-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="v2ai-tick" id="v2ai-tick" aria-live="polite"><span class="v2ai-tick-s on">AI pracuje</span><span class="v2ai-tick-s"></span></span></span>
         <button type="button" class="v2ai-ikon" id="v2ai-load" title="Skontrolovať maily hneď (inak automaticky každé 2 minúty)" aria-label="Skontrolovať maily hneď">↻</button>
         <span class="adr-m" id="v2ai-info"></span>
         <span class="v2ai-bar-r">
@@ -9807,6 +9829,7 @@ function aiKostra(){
           <button type="button" class="btn btn-sm" id="v2ai-mwf">📋 Prepis do MWF <b id="v2ai-mwf-n"></b></button>
         </span>
       </div>
+      <div class="v2ai-prog" aria-hidden="true"><i id="v2ai-prog-i"></i></div>
       <main class="v2ai-main">
         <section class="v2ai-l" id="v2ai-l" aria-label="Zásobník objednávok"></section>
         <aside class="v2ai-r"><div id="v2ai-kap"></div><div id="v2ai-ema"></div></aside>
@@ -9850,14 +9873,16 @@ function aiKreslit(){
   document.getElementById('v2ai-info').textContent = `${pol.length} objednávok v zásobníku` + (mwfQueue.length - pol.length > 0 ? ` · ${mwfQueue.length - pol.length} ostatných mailov (poruchy, duplikáty…) je v klasickom režime` : '');
   // ľavá časť
   const L = document.getElementById('v2ai-l');
-  if (_aiDetUid && pol.some(it => it.mail_uid === _aiDetUid)) L.innerHTML = aiDetailHtml(pol.find(it => it.mail_uid === _aiDetUid), mapa);
-  else { _aiDetUid = null; L.innerHTML = aiZoznamHtml(kat, mapa); }
+  let lh;
+  if (_aiDetUid && pol.some(it => it.mail_uid === _aiDetUid)) lh = aiDetailHtml(pol.find(it => it.mail_uid === _aiDetUid), mapa);
+  else { _aiDetUid = null; lh = aiZoznamHtml(kat, mapa); }
+  if (L._v2h !== lh){ L.innerHTML = lh; L._v2h = lh; }
   // kapacita
   const hl = _aiDetUid ? mapa.get(_aiDetUid) : null;
-  document.getElementById('v2ai-kap').innerHTML = aiKapHtml(hl && hl.technik ? hl : null);
+  const K = document.getElementById('v2ai-kap'), kh = aiKapHtml(hl && hl.technik ? hl : null);
+  if (K._v2h !== kh){ K.innerHTML = kh; K._v2h = kh; }
   if (_aiDetUid) aiHovoryNacitaj(_aiDetUid);
   if (typeof _aiHovUid !== 'undefined' && _aiHovUid) aiKapZvyrazni(_aiHovUid);
-  aiTik(true);
 }
 
 const _AI_CHIPS = [['nove', 'Na spracovanie'], ['vratene', 'z toho vrátené od AI'], ['rad', 'V rade na volanie'], ['vola', 'Volá sa']];
@@ -10396,43 +10421,72 @@ v2KontaktBadge = function(n){
 
 // ── Automatické načítanie mailov + „živý“ stav AI (len v AI režime) ──
 const V2_AI_MAIL_SEK = 120;            // kontrola schránky každé 2 minúty
-let _aiMailT = null, _aiTikT = null, _aiPoslKontrola = 0, _aiTikI = 0;
+let _aiMailT = null, _aiTikT = null, _aiPoslKontrola = 0;
 async function aiNacitajMaily(rucne){
   if (!_aiOn || (typeof _mwfBusy !== 'undefined' && _mwfBusy)) return;
   _aiPoslKontrola = Date.now();
   // automatická kontrola nesmie každé 2 min vyskakovať hláškou „IMAP: 0 nových“ – ukážu sa len chyby a nové maily
   const toastOrig = window.toast;
   if (!rucne) window.toast = function(m){ const t = String(m || ''); if (/⚠|chyb/i.test(t) || (/nov/i.test(t) && !/\b0 nov/.test(t))) return toastOrig.apply(this, arguments); };
+  { const pr = document.querySelector('#v2ai .v2ai-prog'); if (pr) pr.classList.add('v2ai-prog-busy'); }
   try { await mwfLoad(); } catch (e) { if (rucne) toast('⚠ ' + e.message); }
   finally { window.toast = toastOrig; }
-  aiTik(true);
+  _aiPoslKontrola = Date.now(); aiProgres(); aiTik();
 }
 function aiAutoStart(){
   aiAutoStop();
   if (!_aiPoslKontrola || Date.now() - _aiPoslKontrola > V2_AI_MAIL_SEK * 1000) setTimeout(() => aiNacitajMaily(false), 800);
   _aiMailT = setInterval(() => { if (Date.now() - _aiPoslKontrola >= V2_AI_MAIL_SEK * 1000) aiNacitajMaily(false); }, 5000);
-  _aiTikT = setInterval(() => aiTik(false), 1000);
+  _aiTikT = setInterval(aiTik, 1000);
+  aiTik(); setTimeout(aiProgres, 50);
 }
 function aiAutoStop(){ clearInterval(_aiMailT); clearInterval(_aiTikT); _aiMailT = _aiTikT = null; }
-// Rotujúci stav – len skutočné údaje (schránka, kapacita, zásobník, hovor)
-function aiTik(hned){
-  const el = document.getElementById('v2ai-puls-t'); if (!el || !_aiOn) return;
+// Rotujúci stav – len skutočné údaje (schránka, kapacita, zásobník, hovor).
+// Beží na vlastných hodinách (nezávisle od prekresľovania), každá správa ostáva 5 s a mení sa plynulým prechodom.
+let _aiTickTxt = '', _aiTickKluc = '';
+function aiTik(){
+  const box = document.getElementById('v2ai-tick'); if (!box || !_aiOn) return;
+  const root = document.getElementById('v2ai');
   const busy = typeof _mwfBusy !== 'undefined' && _mwfBusy;
-  const puls = document.getElementById('v2ai-puls'); if (puls) puls.classList.toggle('v2ai-puls-vola', !!_v2Ema);
-  if (_v2Ema){ el.textContent = `Ema telefonuje · ${_v2Ema.id}`; return; }
-  if (busy){ el.textContent = 'Čítam nové maily zo schránky…'; return; }
-  if (!hned && ++_aiTikI % 4) return;                 // text sa mení každé 4 s
-  const pol = aiPolozky(), add = pol.filter(_aiJeAdd).length;
-  const zost = Math.max(0, V2_AI_MAIL_SEK - Math.round((Date.now() - _aiPoslKontrola) / 1000));
-  const hm = _aiPoslKontrola ? new Date(_aiPoslKontrola).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }) : '–';
-  const techn = (TECHNICI || []).length;
-  const msg = [
-    `Sledujem schránku · posledná kontrola ${hm} · ďalšia o ${Math.floor(zost / 60)}:${_v2Dva(zost % 60)}`,
-    `Prepočítavam kapacitu · ${techn} technikov`,
-    `V zásobníku ${pol.length} objednávok · z toho ${add} aktivačných`,
-    _aiRadBezi ? 'Volanie beží – Ema prechádza rad' : `V rade na volanie: ${pol.filter(it => aiKat(it) === 'rad').length}`,
-  ];
-  el.textContent = msg[Math.floor(_aiTikI / 4) % msg.length];
+  if (root){ root.classList.toggle('v2ai-st-vola', !!_v2Ema); root.classList.toggle('v2ai-st-mail', !_v2Ema && !!busy); }
+  const slot = Math.floor(Date.now() / 5000);
+  let kluc, txt;
+  if (_v2Ema){ kluc = 'vola'; txt = `Ema telefonuje · ${_v2Ema.id} · ${aiSluzba(_v2Ema.it.typ)}`; }
+  else if (busy){ kluc = 'mail'; txt = 'Čítam nové maily zo schránky…'; }
+  else {
+    const pol = aiPolozky(), add = pol.filter(_aiJeAdd).length;
+    const zost = Math.max(0, V2_AI_MAIL_SEK - Math.round((Date.now() - _aiPoslKontrola) / 1000));
+    const hm = _aiPoslKontrola ? new Date(_aiPoslKontrola).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }) : '–';
+    const msg = [
+      ['schranka', `Sledujem schránku · posledná kontrola ${hm} · ďalšia o ${Math.floor(zost / 60)}:${_v2Dva(zost % 60)}`],
+      ['kapacita', `Prepočítavam kapacitu · ${(TECHNICI || []).length} technikov`],
+      ['zasobnik', `V zásobníku ${pol.length} objednávok · z toho ${add} aktivačných`],
+      ['rad', _aiRadBezi ? 'Volanie beží – Ema prechádza rad' : `V rade na volanie: ${pol.filter(it => aiKat(it) === 'rad').length}`],
+    ];
+    [kluc, txt] = msg[slot % msg.length];
+  }
+  if (kluc !== _aiTickKluc){ aiTickPrechod(box, txt); _aiTickKluc = kluc; }
+  else if (txt !== _aiTickTxt){ const on = box.querySelector('.v2ai-tick-s.on'); if (on) on.textContent = txt; }   // len zmena čísla (odpočet) – bez animácie
+  _aiTickTxt = txt;
+}
+function aiTickPrechod(box, txt){
+  const [a, b] = box.querySelectorAll('.v2ai-tick-s');
+  const stary = a.classList.contains('on') ? a : b, novy = stary === a ? b : a;
+  novy.classList.remove('von'); novy.textContent = txt;
+  void novy.offsetWidth;
+  stary.classList.remove('on'); stary.classList.add('von');
+  novy.classList.add('on');
+}
+// Tenký pás pod lištou: plynulý odpočet do ďalšej kontroly schránky (počas čítania prebieha lesk)
+function aiProgres(){
+  const i = document.getElementById('v2ai-prog-i'); if (!i) return;
+  const busy = typeof _mwfBusy !== 'undefined' && _mwfBusy;
+  i.parentElement.classList.toggle('v2ai-prog-busy', !!busy);
+  if (busy) return;
+  const ub = _aiPoslKontrola ? Math.min(1, (Date.now() - _aiPoslKontrola) / (V2_AI_MAIL_SEK * 1000)) : 0;
+  i.style.transition = 'none'; i.style.transform = `scaleX(${ub})`;
+  void i.offsetWidth;
+  i.style.transition = `transform ${Math.max(0.1, V2_AI_MAIL_SEK * (1 - ub))}s linear`; i.style.transform = 'scaleX(1)';
 }
 
 // ── Zvýraznenie bunky kapacity pre objednávku pod myšou / v úprave ──
